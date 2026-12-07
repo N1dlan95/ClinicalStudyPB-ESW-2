@@ -6,7 +6,10 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import clinicalstudypb.candidato.Candidato;
+import clinicalstudypb.candidato.CandidatoRepository;
 import clinicalstudypb.candidato.StatusCandidato;
+import clinicalstudypb.candidato.dto.RetiradaRequest;
 import clinicalstudypb.config.erro.RecursoNaoEncontradoException;
 import clinicalstudypb.config.erro.RegraNegocioException;
 import clinicalstudypb.config.erro.ValidacaoException;
@@ -15,21 +18,26 @@ import clinicalstudypb.participante.dto.VisitaDoParticipanteResponse;
 import clinicalstudypb.solicitacao.Solicitacao;
 import clinicalstudypb.solicitacao.SolicitacaoRepository;
 import clinicalstudypb.solicitacao.StatusSolicitacao;
+import clinicalstudypb.solicitacao.TipoSolicitacao;
 import clinicalstudypb.solicitacao.dto.SolicitacaoResponse;
 import clinicalstudypb.visita.StatusVisita;
 import clinicalstudypb.visita.Visita;
 import clinicalstudypb.visita.VisitaRepository;
 
-// RF19 (task 4335): o que o participante faz pelo app nas próprias visitas. O usuário vem sempre do token;
-// visita de outra pessoa responde como não encontrada, para não revelar que ela existe.
+// RF19 e RF20 (tasks 4335 e 4339): o que o participante faz pelo app nas próprias visitas e participações.
+// O usuário vem sempre do token; visita ou participação de outra pessoa responde como não encontrada, para não
+// revelar que ela existe.
 @Service
 public class AcoesDoParticipanteService {
 
 	private final VisitaRepository visitas;
+	private final CandidatoRepository candidatos;
 	private final SolicitacaoRepository solicitacoes;
 
-	public AcoesDoParticipanteService(VisitaRepository visitas, SolicitacaoRepository solicitacoes) {
+	public AcoesDoParticipanteService(VisitaRepository visitas, CandidatoRepository candidatos,
+			SolicitacaoRepository solicitacoes) {
 		this.visitas = visitas;
+		this.candidatos = candidatos;
 		this.solicitacoes = solicitacoes;
 	}
 
@@ -61,6 +69,25 @@ public class AcoesDoParticipanteService {
 		return SolicitacaoResponse.de(solicitacoes.save(pedido));
 	}
 
+	// RF20: o pedido fica PENDENTE até o coordenador decidir; só um pedido de retirada pendente por participação.
+	// Quem decide e aplica a retirada (cancelar visitas e liberar a vaga) é o coordenador (task 4341).
+	@Transactional
+	public SolicitacaoResponse pedirRetirada(Long estudoId, RetiradaRequest dados, Long usuarioId) {
+		Candidato participacao = candidatos.buscarParticipacaoParaAtualizar(estudoId, usuarioId)
+				.orElseThrow(() -> new RecursoNaoEncontradoException("Participação não encontrada neste estudo"));
+		if (participacao.getStatus() == StatusCandidato.RETIRADO) {
+			throw conflito("PARTICIPANTE_JA_RETIRADO", "Você já foi retirado deste estudo");
+		}
+		validarParticipacaoAtiva(participacao);
+		if (solicitacoes.existsByParticipanteIdAndTipoAndStatus(participacao.getId(), TipoSolicitacao.RETIRADA,
+				StatusSolicitacao.PENDENTE)) {
+			throw conflito("SOLICITACAO_PENDENTE",
+					"Já existe um pedido de retirada deste estudo aguardando a decisão do coordenador");
+		}
+		Solicitacao pedido = Solicitacao.retirada(participacao, dados.motivo().trim());
+		return SolicitacaoResponse.de(solicitacoes.save(pedido));
+	}
+
 	private Visita visitaDoParticipante(Long visitaId, Long usuarioId) {
 		return visitas.buscarParaAtualizar(visitaId)
 				.filter(visita -> pertenceA(visita, usuarioId))
@@ -74,18 +101,22 @@ public class AcoesDoParticipanteService {
 
 	// Participação ativa, estudo aberto e visita agendada que ainda não aconteceu
 	private static void validarVisitaAberta(Visita visita) {
-		if (visita.getParticipante().getStatus() != StatusCandidato.INCLUIDO) {
-			throw conflito("PARTICIPANTE_NAO_INCLUIDO", "Sua participação neste estudo foi encerrada");
-		}
-		if (visita.getParticipante().getEstudo().isEncerrado()) {
-			throw conflito("ESTUDO_ENCERRADO", "Este estudo foi encerrado");
-		}
+		validarParticipacaoAtiva(visita.getParticipante());
 		if (visita.getStatus() != StatusVisita.AGENDADA) {
 			throw conflito("VISITA_NAO_AGENDADA", "Esta visita já foi " + visita.getStatus().name().toLowerCase()
 					+ " e não pode mais ser alterada");
 		}
 		if (visita.getDataHora().isBefore(LocalDateTime.now())) {
 			throw conflito("VISITA_JA_PASSOU", "A data e a hora desta visita já passaram");
+		}
+	}
+
+	private static void validarParticipacaoAtiva(Candidato participacao) {
+		if (participacao.getStatus() != StatusCandidato.INCLUIDO) {
+			throw conflito("PARTICIPANTE_NAO_INCLUIDO", "Sua participação neste estudo não está ativa");
+		}
+		if (participacao.getEstudo().isEncerrado()) {
+			throw conflito("ESTUDO_ENCERRADO", "Este estudo foi encerrado");
 		}
 	}
 

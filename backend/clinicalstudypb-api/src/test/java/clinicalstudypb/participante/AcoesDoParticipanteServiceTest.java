@@ -20,7 +20,9 @@ import org.springframework.http.HttpStatus;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import clinicalstudypb.candidato.Candidato;
+import clinicalstudypb.candidato.CandidatoRepository;
 import clinicalstudypb.candidato.StatusCandidato;
+import clinicalstudypb.candidato.dto.RetiradaRequest;
 import clinicalstudypb.config.erro.RecursoNaoEncontradoException;
 import clinicalstudypb.config.erro.RegraNegocioException;
 import clinicalstudypb.config.erro.ValidacaoException;
@@ -38,7 +40,7 @@ import clinicalstudypb.visita.Visita;
 import clinicalstudypb.visita.VisitaRepository;
 import clinicalstudypb.visitaprevista.VisitaPrevista;
 
-// Task 4335 (RF19): confirmar presença e pedir reagendamento pelo app
+// Tasks 4335 (RF19) e 4339 (RF20): confirmar presença, pedir reagendamento e pedir retirada pelo app
 @ExtendWith(MockitoExtension.class)
 class AcoesDoParticipanteServiceTest {
 
@@ -47,6 +49,9 @@ class AcoesDoParticipanteServiceTest {
 
 	@Mock
 	private VisitaRepository visitas;
+
+	@Mock
+	private CandidatoRepository candidatos;
 
 	@Mock
 	private SolicitacaoRepository solicitacoes;
@@ -59,7 +64,7 @@ class AcoesDoParticipanteServiceTest {
 
 	@BeforeEach
 	void configurar() {
-		servico = new AcoesDoParticipanteService(visitas, solicitacoes);
+		servico = new AcoesDoParticipanteService(visitas, candidatos, solicitacoes);
 		Usuario pesquisadora = new Usuario("Ana Pesquisadora", "pesq@teste.com", null, Perfil.PESQUISADOR, "hash");
 		Usuario conta = new Usuario("Paula Participante", "paula@teste.com", null, Perfil.PARTICIPANTE, "hash");
 		ReflectionTestUtils.setField(conta, "id", PAULA);
@@ -212,6 +217,62 @@ class AcoesDoParticipanteServiceTest {
 				.satisfies(erro -> conflito(erro, "VISITA_NAO_AGENDADA"));
 		assertThatThrownBy(() -> servico.pedirReagendamento(12L,
 				new ReagendamentoRequest(LocalDate.now().plusDays(5), "Viagem"), OUTRA_CONTA))
+				.isInstanceOf(RecursoNaoEncontradoException.class);
+	}
+
+	// ---- Pedir retirada (RF20)
+
+	@Test
+	void pedidoDeRetiradaFicaPendenteSemMudarAParticipacao() {
+		when(candidatos.buscarParticipacaoParaAtualizar(3L, PAULA)).thenReturn(Optional.of(participante));
+		when(solicitacoes.save(any(Solicitacao.class))).thenAnswer(chamada -> chamada.getArgument(0));
+
+		var resposta = servico.pedirRetirada(3L, new RetiradaRequest("  Mudança de cidade  "), PAULA);
+
+		assertThat(resposta.tipo()).isEqualTo(TipoSolicitacao.RETIRADA);
+		assertThat(resposta.status()).isEqualTo(StatusSolicitacao.PENDENTE);
+		assertThat(resposta.motivo()).isEqualTo("Mudança de cidade");
+		assertThat(resposta.visita()).isNull();
+		assertThat(resposta.dataSugerida()).isNull();
+		assertThat(resposta.estudo().id()).isEqualTo(3L);
+		// A retirada só acontece quando o coordenador aprovar
+		assertThat(participante.getStatus()).isEqualTo(StatusCandidato.INCLUIDO);
+	}
+
+	@Test
+	void naoAceitaSegundoPedidoDeRetiradaPendente() {
+		when(candidatos.buscarParticipacaoParaAtualizar(3L, PAULA)).thenReturn(Optional.of(participante));
+		when(solicitacoes.existsByParticipanteIdAndTipoAndStatus(7L, TipoSolicitacao.RETIRADA,
+				StatusSolicitacao.PENDENTE)).thenReturn(true);
+
+		assertThatThrownBy(() -> servico.pedirRetirada(3L, new RetiradaRequest("Mudança de cidade"), PAULA))
+				.satisfies(erro -> conflito(erro, "SOLICITACAO_PENDENTE"));
+		verify(solicitacoes, never()).save(any());
+	}
+
+	@Test
+	void participanteJaRetiradoNaoPedeDeNovo() {
+		ReflectionTestUtils.setField(participante, "status", StatusCandidato.RETIRADO);
+		when(candidatos.buscarParticipacaoParaAtualizar(3L, PAULA)).thenReturn(Optional.of(participante));
+
+		assertThatThrownBy(() -> servico.pedirRetirada(3L, new RetiradaRequest("Mudança de cidade"), PAULA))
+				.satisfies(erro -> conflito(erro, "PARTICIPANTE_JA_RETIRADO"));
+	}
+
+	@Test
+	void retiradaDeEstudoEncerradoERecusada() {
+		ReflectionTestUtils.setField(estudo, "estado", EstadoEstudo.ENCERRADO);
+		when(candidatos.buscarParticipacaoParaAtualizar(3L, PAULA)).thenReturn(Optional.of(participante));
+
+		assertThatThrownBy(() -> servico.pedirRetirada(3L, new RetiradaRequest("Mudança de cidade"), PAULA))
+				.satisfies(erro -> conflito(erro, "ESTUDO_ENCERRADO"));
+	}
+
+	@Test
+	void estudoEmQueAContaNaoParticipaRespondeComoNaoEncontrado() {
+		when(candidatos.buscarParticipacaoParaAtualizar(3L, OUTRA_CONTA)).thenReturn(Optional.empty());
+
+		assertThatThrownBy(() -> servico.pedirRetirada(3L, new RetiradaRequest("Mudança de cidade"), OUTRA_CONTA))
 				.isInstanceOf(RecursoNaoEncontradoException.class);
 	}
 

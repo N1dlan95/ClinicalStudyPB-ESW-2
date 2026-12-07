@@ -47,4 +47,10 @@ public interface CandidatoRepository extends JpaRepository<Candidato, Long> {
 	@Query("select c from Candidato c where c.id = :id")
 	Optional<Candidato> buscarParaAtualizar(@Param("id") Long id);
 
+	// RF20 (task 4339): a participação da conta logada no estudo, travada para dois pedidos não passarem juntos
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("select c from Candidato c where c.estudo.id = :estudoId and c.usuario.id = :usuarioId")
+	Optional<Candidato> buscarParticipacaoParaAtualizar(@Param("estudoId") Long estudoId,
+			@Param("usuarioId") Long usuarioId);
+
 }

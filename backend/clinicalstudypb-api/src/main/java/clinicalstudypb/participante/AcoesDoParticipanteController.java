@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
+import clinicalstudypb.candidato.dto.RetiradaRequest;
 import clinicalstudypb.participante.dto.ReagendamentoRequest;
 import clinicalstudypb.participante.dto.VisitaDoParticipanteResponse;
 import clinicalstudypb.solicitacao.dto.SolicitacaoResponse;
@@ -49,6 +50,18 @@ public class AcoesDoParticipanteController {
 	public SolicitacaoResponse pedirReagendamento(@PathVariable Long id, @Valid @RequestBody ReagendamentoRequest dados,
 			@AuthenticationPrincipal Jwt token) {
 		return servico.pedirReagendamento(id, dados, usuarioDo(token));
+	}
+
+	@PostMapping("/estudos/{estudoId}/retirada")
+	@ResponseStatus(HttpStatus.CREATED)
+	@Operation(summary = "Pedir a retirada de um estudo",
+			description = "Cria um pedido de retirada PENDENTE com o motivo, para o coordenador decidir (RF20). "
+					+ "A retirada só acontece quando o coordenador aprova. Um pedido pendente por participação. "
+					+ "Erros 409: SOLICITACAO_PENDENTE, PARTICIPANTE_JA_RETIRADO, PARTICIPANTE_NAO_INCLUIDO, "
+					+ "ESTUDO_ENCERRADO. Estudo em que a conta não participa responde 404.")
+	public SolicitacaoResponse pedirRetirada(@PathVariable Long estudoId, @Valid @RequestBody RetiradaRequest dados,
+			@AuthenticationPrincipal Jwt token) {
+		return servico.pedirRetirada(estudoId, dados, usuarioDo(token));
 	}
 
 	private static Long usuarioDo(Jwt token) {

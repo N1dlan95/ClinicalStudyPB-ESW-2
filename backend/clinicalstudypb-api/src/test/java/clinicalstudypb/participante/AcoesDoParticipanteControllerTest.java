@@ -25,6 +25,7 @@ import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 import clinicalstudypb.auth.JwtConfig;
 import clinicalstudypb.auth.TokensRevogados;
+import clinicalstudypb.candidato.dto.RetiradaRequest;
 import clinicalstudypb.config.SecurityConfig;
 import clinicalstudypb.config.erro.RegraNegocioException;
 import clinicalstudypb.config.erro.RespostaNaoAutenticado;
@@ -36,7 +37,7 @@ import clinicalstudypb.solicitacao.TipoSolicitacao;
 import clinicalstudypb.solicitacao.dto.SolicitacaoResponse;
 import clinicalstudypb.visita.StatusVisita;
 
-// Task 4335 (RF19): rotas do app para confirmar presença e pedir reagendamento
+// Tasks 4335 (RF19) e 4339 (RF20): rotas do app para confirmar presença e pedir reagendamento e retirada
 @WebMvcTest(AcoesDoParticipanteController.class)
 @Import({ SecurityConfig.class, JwtConfig.class, TokensRevogados.class, RespostaNaoAutenticado.class,
 		RespostaSemPermissao.class })
@@ -104,6 +105,34 @@ class AcoesDoParticipanteControllerTest {
 				.content("{\"dataSugerida\": \"%s\", \"motivo\": \"Viagem\"}".formatted(LocalDate.now().minusDays(1))))
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.detalhes[0].campo").value("dataSugerida"));
+		verifyNoInteractions(servico);
+	}
+
+	@Test
+	void pedidoDeRetiradaResponde201ComOPedidoPendente() throws Exception {
+		when(servico.pedirRetirada(eq(3L), any(RetiradaRequest.class), eq(40L)))
+				.thenReturn(new SolicitacaoResponse(31L, TipoSolicitacao.RETIRADA, StatusSolicitacao.PENDENTE,
+						new SolicitacaoResponse.Participante(7L, "Paula Participante", "paula@teste.com"),
+						new SolicitacaoResponse.EstudoResumo(3L, "Estudo do Sono"), null, "Mudança de cidade", null,
+						LocalDateTime.of(2026, 12, 6, 20, 0), null, null, null));
+
+		mvc.perform(post("/participantes/me/estudos/3/retirada").with(participante(40L))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"motivo\": \"Mudança de cidade\"}"))
+				.andExpect(status().isCreated())
+				.andExpect(jsonPath("$.tipo").value("RETIRADA"))
+				.andExpect(jsonPath("$.status").value("PENDENTE"))
+				.andExpect(jsonPath("$.visita").doesNotExist())
+				.andExpect(jsonPath("$.estudo.titulo").value("Estudo do Sono"));
+	}
+
+	@Test
+	void pedidoDeRetiradaSemMotivoResponde400() throws Exception {
+		mvc.perform(post("/participantes/me/estudos/3/retirada").with(participante(40L))
+				.contentType(MediaType.APPLICATION_JSON)
+				.content("{\"motivo\": \"\"}"))
+				.andExpect(status().isBadRequest())
+				.andExpect(jsonPath("$.detalhes[0].campo").value("motivo"));
 		verifyNoInteractions(servico);
 	}
 

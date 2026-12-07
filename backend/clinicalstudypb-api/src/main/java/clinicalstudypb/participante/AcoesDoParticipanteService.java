@@ -1,6 +1,7 @@
 package clinicalstudypb.participante;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -86,6 +87,14 @@ public class AcoesDoParticipanteService {
 		}
 		Solicitacao pedido = Solicitacao.retirada(participacao, dados.motivo().trim());
 		return SolicitacaoResponse.de(solicitacoes.save(pedido));
+	}
+
+	// Acompanhamento dos pedidos no app: os de todas as participações da conta, mais recentes primeiro
+	@Transactional(readOnly = true)
+	public List<SolicitacaoResponse> solicitacoes(Long usuarioId) {
+		return solicitacoes.findByParticipanteUsuarioIdOrderByCriadoEmDesc(usuarioId).stream()
+				.map(SolicitacaoResponse::de)
+				.toList();
 	}
 
 	private Visita visitaDoParticipante(Long visitaId, Long usuarioId) {

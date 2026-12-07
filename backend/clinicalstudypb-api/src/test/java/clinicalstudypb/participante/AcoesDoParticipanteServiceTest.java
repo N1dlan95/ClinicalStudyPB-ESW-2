@@ -9,6 +9,7 @@ import static org.mockito.Mockito.when;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -274,6 +275,21 @@ class AcoesDoParticipanteServiceTest {
 
 		assertThatThrownBy(() -> servico.pedirRetirada(3L, new RetiradaRequest("Mudança de cidade"), OUTRA_CONTA))
 				.isInstanceOf(RecursoNaoEncontradoException.class);
+	}
+
+	// ---- Acompanhar os pedidos
+
+	@Test
+	void listaOsPedidosDaPropriaConta() {
+		Solicitacao pedido = Solicitacao.retirada(participante, "Mudança de cidade");
+		when(solicitacoes.findByParticipanteUsuarioIdOrderByCriadoEmDesc(PAULA)).thenReturn(List.of(pedido));
+
+		var lista = servico.solicitacoes(PAULA);
+
+		assertThat(lista).singleElement().satisfies(item -> {
+			assertThat(item.tipo()).isEqualTo(TipoSolicitacao.RETIRADA);
+			assertThat(item.estudo().titulo()).isEqualTo("Estudo do Sono");
+		});
 	}
 
 	private static void conflito(Throwable erro, String codigo) {

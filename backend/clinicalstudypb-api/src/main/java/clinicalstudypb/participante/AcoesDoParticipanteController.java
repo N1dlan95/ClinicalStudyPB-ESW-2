@@ -1,8 +1,11 @@
 package clinicalstudypb.participante;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -62,6 +65,14 @@ public class AcoesDoParticipanteController {
 	public SolicitacaoResponse pedirRetirada(@PathVariable Long estudoId, @Valid @RequestBody RetiradaRequest dados,
 			@AuthenticationPrincipal Jwt token) {
 		return servico.pedirRetirada(estudoId, dados, usuarioDo(token));
+	}
+
+	@GetMapping("/solicitacoes")
+	@Operation(summary = "Pedidos do participante logado",
+			description = "Pedidos de reagendamento e de retirada de todas as participações do usuário do token, "
+					+ "mais recentes primeiro, com a decisão do coordenador quando houver (RF19/RF20).")
+	public List<SolicitacaoResponse> solicitacoes(@AuthenticationPrincipal Jwt token) {
+		return servico.solicitacoes(usuarioDo(token));
 	}
 
 	private static Long usuarioDo(Jwt token) {

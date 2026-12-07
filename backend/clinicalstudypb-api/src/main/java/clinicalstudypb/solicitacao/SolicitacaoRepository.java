@@ -1,9 +1,15 @@
 package clinicalstudypb.solicitacao;
 
 import java.util.List;
+import java.util.Optional;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import jakarta.persistence.LockModeType;
 
 public interface SolicitacaoRepository extends JpaRepository<Solicitacao, Long> {
 
@@ -16,6 +22,11 @@ public interface SolicitacaoRepository extends JpaRepository<Solicitacao, Long> 
 	@EntityGraph(attributePaths = { "participante", "participante.estudo", "visita", "visita.visitaPrevista",
 			"decididaPor" })
 	List<Solicitacao> findByParticipanteUsuarioIdOrderByCriadoEmDesc(Long usuarioId);
+
+	// Decisão do coordenador (T-117): trava o pedido até o fim da transação, para duas decisões não passarem juntas
+	@Lock(LockModeType.PESSIMISTIC_WRITE)
+	@Query("select s from Solicitacao s where s.id = :id")
+	Optional<Solicitacao> buscarParaAtualizar(@Param("id") Long id);
 
 	// Regra de um pedido pendente por visita (RF19) e por participação (RF20)
 	boolean existsByVisitaIdAndStatus(Long visitaId, StatusSolicitacao status);

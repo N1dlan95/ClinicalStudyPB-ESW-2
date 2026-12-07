@@ -5,12 +5,14 @@ import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.jwt;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -134,6 +136,22 @@ class AcoesDoParticipanteControllerTest {
 				.andExpect(status().isBadRequest())
 				.andExpect(jsonPath("$.detalhes[0].campo").value("motivo"));
 		verifyNoInteractions(servico);
+	}
+
+	@Test
+	void pedidosDaContaUsamOUsuarioDoToken() throws Exception {
+		when(servico.solicitacoes(40L)).thenReturn(List.of(new SolicitacaoResponse(31L, TipoSolicitacao.RETIRADA,
+				StatusSolicitacao.RECUSADA, new SolicitacaoResponse.Participante(7L, "Paula Participante",
+						"paula@teste.com"),
+				new SolicitacaoResponse.EstudoResumo(3L, "Estudo do Sono"), null, "Mudança de cidade", null,
+				LocalDateTime.of(2026, 12, 6, 20, 0), LocalDateTime.of(2026, 12, 7, 9, 0), "Carlos Coordenador",
+				"Conversamos por telefone e você decidiu continuar")));
+
+		mvc.perform(get("/participantes/me/solicitacoes").with(participante(40L)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$[0].status").value("RECUSADA"))
+				.andExpect(jsonPath("$[0].decididaPor").value("Carlos Coordenador"))
+				.andExpect(jsonPath("$[0].justificativa").value("Conversamos por telefone e você decidiu continuar"));
 	}
 
 	@Test

@@ -62,6 +62,10 @@ public class Visita {
 	@JoinColumn(name = "status_registrado_por_id")
 	private Usuario statusRegistradoPor;
 
+	// RF19: quando o participante confirmou pelo app que vai à visita
+	@Column(name = "presenca_confirmada_em")
+	private LocalDateTime presencaConfirmadaEm;
+
 	@Column(name = "criado_em", nullable = false, updatable = false)
 	private LocalDateTime criadoEm;
 
@@ -106,6 +110,11 @@ public class Visita {
 		this.statusRegistradoEm = LocalDateTime.now();
 	}
 
+	// RF19: as regras (visita agendada, do próprio participante, sem confirmação anterior) ficam no service
+	public void confirmarPresenca() {
+		this.presencaConfirmadaEm = LocalDateTime.now();
+	}
+
 	public Long getId() {
 		return id;
 	}
@@ -144,6 +153,10 @@ public class Visita {
 
 	public Usuario getStatusRegistradoPor() {
 		return statusRegistradoPor;
+	}
+
+	public LocalDateTime getPresencaConfirmadaEm() {
+		return presencaConfirmadaEm;
 	}
 
 	public LocalDateTime getCriadoEm() {

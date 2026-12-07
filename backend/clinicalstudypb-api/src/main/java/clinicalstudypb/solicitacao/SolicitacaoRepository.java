@@ -8,7 +8,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface SolicitacaoRepository extends JpaRepository<Solicitacao, Long> {
 
 	// Lista do coordenador (T-117): já traz o participante, a visita e quem decidiu, usados na resposta
-	@EntityGraph(attributePaths = { "participante", "visita", "visita.visitaPrevista", "decididaPor" })
+	@EntityGraph(attributePaths = { "participante", "participante.estudo", "visita", "visita.visitaPrevista",
+			"decididaPor" })
 	List<Solicitacao> findByParticipanteEstudoIdOrderByCriadoEmDesc(Long estudoId);
 
 	// Acompanhamento do participante no app: os pedidos de todas as participações da conta

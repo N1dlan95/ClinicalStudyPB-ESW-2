@@ -19,6 +19,7 @@ import { UsuariosListaPage } from '../features/usuarios/UsuariosListaPage'
 import { LayoutPrincipal } from '../layout/LayoutPrincipal'
 import { HistoricoParticipantePage } from '../features/historico/HistoricoParticipantePage'
 import { ResultadosVisitaPage } from '../features/visitas/ResultadosVisitaPage'
+import { RelatorioEstudoPage } from '../features/relatorio/RelatorioEstudoPage'
 
 // Quem já está logado não precisa ver a tela de login de novo
 function RotaLogin() {
@@ -110,6 +111,14 @@ export function AppRoutes() {
             element={
               <ExigePermissao permissao="gerenciarVisitas">
                 <AcoesVisitaPage />
+              </ExigePermissao>
+            }
+          />
+          <Route
+            path="/estudos/:id/relatorio"
+            element={
+              <ExigePermissao permissao="verRelatorio">
+                <RelatorioEstudoPage />
               </ExigePermissao>
             }
           />

@@ -12,6 +12,7 @@ export type Permissao =
   | 'registrarResultados'
   | 'verAcompanhamento'
   | 'registrarRetirada'
+  | 'verRelatorio'
 
 export const ROTULO_PERFIL: Record<Perfil, string> = {
   ADMINISTRADOR: 'Administrador',
@@ -32,12 +33,14 @@ export const DESCRICAO_PERMISSAO: Record<Permissao, string> = {
   registrarResultados: 'registrar os resultados das visitas',
   verAcompanhamento: 'ver o histórico dos participantes',
   registrarRetirada: 'registrar a retirada de participantes',
+  verRelatorio: 'ver o relatório do estudo',
 }
 
 // Igual ao backend (Perfil.java e SecurityConfig.java) e ao openapi.yaml: só o PESQUISADOR
 // cadastra e edita estudos (US-04.1); administrador e coordenador apenas consultam.
 // Candidatos (RF08) e alteração de estado das visitas (RF13): acesso exclusivo do COORDENADOR.
 // Resultados (RF14): pesquisador, coordenador e administrador consultam; só o coordenador registra.
+// Relatório do estudo (RF22): pesquisador e coordenador (perfis do RF22 no documento de requisitos).
 const PERMISSOES_POR_PERFIL: Record<Perfil, Permissao[]> = {
   ADMINISTRADOR: ['verEstudos', 'gerenciarUsuarios', 'verResultados', 'verAcompanhamento'],
   COORDENADOR: [
@@ -48,8 +51,16 @@ const PERMISSOES_POR_PERFIL: Record<Perfil, Permissao[]> = {
     'registrarResultados',
     'verAcompanhamento',
     'registrarRetirada',
+    'verRelatorio',
   ],
-  PESQUISADOR: ['verEstudos', 'criarEstudos', 'editarEstudos', 'verResultados', 'verAcompanhamento'],
+  PESQUISADOR: [
+    'verEstudos',
+    'criarEstudos',
+    'editarEstudos',
+    'verResultados',
+    'verAcompanhamento',
+    'verRelatorio',
+  ],
   // Participante usa só o aplicativo móvel: nenhuma permissão no painel web
   PARTICIPANTE: [],
 }

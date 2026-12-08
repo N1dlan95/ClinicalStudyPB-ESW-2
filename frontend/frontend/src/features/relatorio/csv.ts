@@ -11,9 +11,18 @@ import {
 // Exportação do relatório (RF22) em CSV. Usa ";" como separador para abrir direto no Excel em português.
 const SEPARADOR = ';'
 
-// Põe aspas no valor quando ele tem separador, aspas ou quebra de linha (padrão do CSV)
+// Texto que começa com =, +, - ou @ (ou tab e retorno de carro) vira fórmula no Excel e no LibreOffice.
+// Nome e motivo da retirada vêm de quem usa o sistema, então o texto ganha um ' na frente e aparece como texto.
+const INICIO_DE_FORMULA = /^[=+\-@\t\r]/
+
+export function neutralizarFormula(texto: string): string {
+  return INICIO_DE_FORMULA.test(texto) ? `'${texto}` : texto
+}
+
+// Põe aspas no valor quando ele tem separador, aspas ou quebra de linha (padrão do CSV).
+// Números (as contagens) saem como estão; só o texto passa pela neutralização de fórmulas.
 function celula(valor: string | number): string {
-  const texto = String(valor)
+  const texto = typeof valor === 'number' ? String(valor) : neutralizarFormula(valor)
   return /[;"\r\n]/.test(texto) ? `"${texto.replace(/"/g, '""')}"` : texto
 }
 

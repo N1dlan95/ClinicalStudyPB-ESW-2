@@ -209,6 +209,23 @@ class SolicitacaoFluxoIntegrationTest {
 	}
 
 	@Test
+	void reagendamentoAprovadoPedeNovaConfirmacaoDePresenca() throws Exception {
+		mvc.perform(como(paula, post("/participantes/me/visitas/" + visitaId + "/confirmacao")))
+				.andExpect(status().isOk());
+		Long pedido = idDe(pedirReagendamento(paula, LocalDate.now().plusDays(6), "Viagem a trabalho"));
+
+		mvc.perform(como(coordenador, post("/solicitacoes/" + pedido + "/aprovacao")))
+				.andExpect(status().isOk());
+
+		// A confirmação era da data antiga: some com o reagendamento e pode ser feita de novo
+		assertThat(jdbc.queryForObject("select presenca_confirmada_em is null from visita where id = ?",
+				Boolean.class, visitaId)).isTrue();
+		mvc.perform(como(paula, post("/participantes/me/visitas/" + visitaId + "/confirmacao")))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.presencaConfirmadaEm").isNotEmpty());
+	}
+
+	@Test
 	void outroParticipanteNaoVeNemMexeNoQueNaoEDele() throws Exception {
 		mvc.perform(como(outraConta, post("/participantes/me/visitas/" + visitaId + "/confirmacao")))
 				.andExpect(status().isNotFound());

@@ -212,6 +212,19 @@ class VisitaServiceTest {
 		assertThat(visita.getStatus()).isEqualTo(StatusVisita.AGENDADA);
 	}
 
+	@Test
+	void reagendarApagaAPresencaConfirmadaParaADataAntiga() {
+		Visita visita = visita(StatusVisita.AGENDADA, NO_DIA);
+		visita.confirmarPresenca();
+		when(visitas.buscarParaAtualizar(70L)).thenReturn(Optional.of(visita));
+
+		VisitaResponse resposta = servico.reagendar(70L,
+				new VisitaReagendamentoRequest(LocalDateTime.of(2026, 12, 3, 14, 30), null));
+
+		assertThat(visita.getPresencaConfirmadaEm()).isNull();
+		assertThat(resposta.dataHora()).isEqualTo(LocalDateTime.of(2026, 12, 3, 14, 30));
+	}
+
 	@ParameterizedTest
 	@EnumSource(value = StatusVisita.class, names = "AGENDADA", mode = EnumSource.Mode.EXCLUDE)
 	void visitaFinalizadaNaoEhReagendada(StatusVisita status) {

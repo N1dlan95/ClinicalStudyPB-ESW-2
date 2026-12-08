@@ -96,10 +96,12 @@ public class Visita {
 		atualizadoEm = LocalDateTime.now();
 	}
 
-	// As validações (estado da visita, janela) ficam no VisitaService
+	// As validações (estado da visita, janela) ficam no VisitaService. A confirmação era da data antiga: o
+	// participante precisa confirmar de novo (RF19)
 	public void reagendar(LocalDateTime dataHora, String local) {
 		this.dataHora = dataHora;
 		this.local = local;
+		this.presencaConfirmadaEm = null;
 	}
 
 	// RF13: realizada, ausente ou cancelada

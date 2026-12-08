@@ -18,6 +18,7 @@ import { UsuarioFormPage } from '../features/usuarios/UsuarioFormPage'
 import { UsuariosListaPage } from '../features/usuarios/UsuariosListaPage'
 import { LayoutPrincipal } from '../layout/LayoutPrincipal'
 import { HistoricoParticipantePage } from '../features/historico/HistoricoParticipantePage'
+import { SolicitacoesEstudoPage } from '../features/solicitacoes/SolicitacoesEstudoPage'
 import { ResultadosVisitaPage } from '../features/visitas/ResultadosVisitaPage'
 import { RelatorioEstudoPage } from '../features/relatorio/RelatorioEstudoPage'
 
@@ -175,6 +176,14 @@ export function AppRoutes() {
             element={
               <ExigePermissao permissao="verAcompanhamento">
                 <HistoricoParticipantePage />
+              </ExigePermissao>
+            }
+          />
+          <Route
+            path="/estudos/:estudoId/solicitacoes"
+            element={
+              <ExigePermissao permissao="decidirSolicitacoes">
+                <SolicitacoesEstudoPage />
               </ExigePermissao>
             }
           />

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { baixarCsv, formatarPercentual, gerarCsvRelatorio, nomeArquivoCsv } from './csv'
+import { baixarCsv, formatarPercentual, gerarCsvRelatorio, neutralizarFormula, nomeArquivoCsv } from './csv'
 import type { RelatorioEstudo } from './tipos'
 
 const RELATORIO: RelatorioEstudo = {
@@ -61,6 +61,48 @@ describe('gerarCsvRelatorio', () => {
 
     expect(linhas).toContain('Taxa de comparecimento;—')
     expect(linhas.at(-1)).toBe('Retiradas;Data;Motivo')
+  })
+})
+
+// Injeção de fórmulas: texto que começa com =, +, - ou @ seria executado pelo Excel ou pelo LibreOffice
+describe('neutralizarFormula', () => {
+  it.each(['=SOMA(1;2)', '+5511999999999', '-2+3', '@SUM(A1)', '\tTAB', '\rCR'])(
+    'põe um apóstrofo antes de "%s"',
+    (texto) => {
+      expect(neutralizarFormula(texto)).toBe(`'${texto}`)
+    },
+  )
+
+  it.each(['Maria Souza', 'Mudou de cidade', '75,0%', '—', '', 'a=b', 'e-mail'])(
+    'não altera o texto comum "%s"',
+    (texto) => {
+      expect(neutralizarFormula(texto)).toBe(texto)
+    },
+  )
+})
+
+describe('gerarCsvRelatorio com fórmulas no texto', () => {
+  it('neutraliza nome e motivo da retirada que começam com =, +, - ou @', () => {
+    const linhas = gerarCsvRelatorio({
+      ...RELATORIO,
+      retiradas: [
+        { candidatoId: 20, nome: '=HYPERLINK("http://exemplo.test")', registradaEm: '2026-11-30T14:00:00', motivo: '+motivo' },
+        { candidatoId: 21, nome: '@Ana', registradaEm: '2026-11-29T08:00:00', motivo: '-cmd|calc' },
+      ],
+    }).split('\r\n')
+
+    expect(linhas).toContain(`"'=HYPERLINK(""http://exemplo.test"")";30/11/2026 14:00;'+motivo`)
+    expect(linhas).toContain("'@Ana;29/11/2026 08:00;'-cmd|calc")
+  })
+
+  it('neutraliza o título do estudo e mantém as contagens como números', () => {
+    const linhas = gerarCsvRelatorio({
+      ...RELATORIO,
+      estudo: { ...RELATORIO.estudo, titulo: '=1+1' },
+    }).split('\r\n')
+
+    expect(linhas[0]).toBe("Relatório do estudo;'=1+1")
+    expect(linhas).toContain('Cadastrados;12')
   })
 })
 

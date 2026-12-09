@@ -18,6 +18,7 @@ import { UsuarioFormPage } from '../features/usuarios/UsuarioFormPage'
 import { UsuariosListaPage } from '../features/usuarios/UsuariosListaPage'
 import { LayoutPrincipal } from '../layout/LayoutPrincipal'
 import { HistoricoParticipantePage } from '../features/historico/HistoricoParticipantePage'
+import { PainelEstudoPage } from '../features/painel/PainelEstudoPage'
 import { SolicitacoesEstudoPage } from '../features/solicitacoes/SolicitacoesEstudoPage'
 import { ResultadosVisitaPage } from '../features/visitas/ResultadosVisitaPage'
 
@@ -86,6 +87,14 @@ export function AppRoutes() {
             element={
               <ExigePermissao permissao="editarEstudos">
                 <EstadoEstudoPage />
+              </ExigePermissao>
+            }
+          />
+          <Route
+            path="/estudos/:id/painel"
+            element={
+              <ExigePermissao permissao="verPainel">
+                <PainelEstudoPage />
               </ExigePermissao>
             }
           />

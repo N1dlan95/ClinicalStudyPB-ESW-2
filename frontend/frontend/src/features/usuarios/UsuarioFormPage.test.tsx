@@ -71,7 +71,7 @@ beforeEach(() => {
 
 function renderizar(endereco: string) {
   localStorage.setItem('clinicalstudypb.sessao', JSON.stringify(ADMIN_LOGADO))
-  const usuario = userEvent.setup()
+  const usuario = userEvent.setup({ delay: null })
   render(
     <AuthProvider>
       <MemoryRouter initialEntries={[endereco]}>

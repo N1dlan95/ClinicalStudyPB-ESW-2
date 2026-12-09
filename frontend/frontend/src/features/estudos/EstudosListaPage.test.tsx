@@ -108,6 +108,16 @@ describe('EstudosListaPage', () => {
     expect(screen.queryByRole('link', { name: 'Candidatos' })).not.toBeInTheDocument()
   })
 
+  // RF21 (T-124): o painel de acompanhamento abre a partir da lista para os três perfis da web
+  it.each<Perfil>(['PESQUISADOR', 'COORDENADOR', 'ADMINISTRADOR'])('mostra o link do painel para o %s', async (perfil) => {
+    renderizarComo(perfil)
+
+    await screen.findByText('Estudo da vacina A')
+    const links = screen.getAllByRole('link', { name: 'Painel' })
+    expect(links).toHaveLength(2)
+    expect(links[0]).toHaveAttribute('href', '/estudos/1/painel')
+  })
+
   it('filtra pelo texto da busca, sem diferenciar maiúsculas', async () => {
     const usuario = renderizarComo('PESQUISADOR')
 

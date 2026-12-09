@@ -62,7 +62,9 @@ function renderizar() {
     },
   }
   localStorage.setItem('clinicalstudypb.sessao', JSON.stringify(sessao))
-  const usuario = userEvent.setup()
+  // delay: null digita sem esperar um timer por tecla. Com a suíte inteira em paralelo, os testes que
+  // digitam muitos campos estouravam os 5 s padrão do Vitest (problema conhecido 5 do README da Release 2).
+  const usuario = userEvent.setup({ delay: null })
   render(
     <AuthProvider>
       <MemoryRouter initialEntries={['/estudos/1/visitas-previstas']}>

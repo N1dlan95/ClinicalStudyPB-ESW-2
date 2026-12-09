@@ -1,32 +1,40 @@
-# React + TypeScript + Vite
+# ClinicalStudyPB: web
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Painel da equipe do estudo (administrador, pesquisador e coordenador), em React 19 + TypeScript com Vite. O participante usa só o aplicativo em `mobile/`.
 
-Currently, two official plugins are available:
+As funcionalidades da web, requisito por requisito (RF01 a RF16, RF21 e RF22), com capturas de sucesso e de erro por perfil, estão na seção [Funcionalidades desenvolvidas](../../README.md#funcionalidades-desenvolvidas) do README principal.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Executar
 
-## React Compiler
+Pelo Docker Compose, na raiz do repositório (`docker compose up --build`), a web fica em <http://localhost:3000>. Ver [Como executar](../../README.md#como-executar).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+Para desenvolver só a web, com a API rodando em `http://localhost:8080`:
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+cd frontend/frontend
+npm ci
+npm run dev        # http://localhost:5173; o Vite repassa /api para a porta 8080
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+As contas de demonstração estão em [Credenciais fictícias](../../README.md#credenciais-fictícias).
+
+## Testes e verificação
+
+```bash
+npm test           # Vitest + Testing Library (jsdom), equivalente a npx vitest run
+npm run test:coverage
+npm run lint       # oxlint
+npm run build      # checagem de tipos (tsc -b) e build de produção
+```
+
+Os testes de componente simulam a API com `vi.mock` no serviço de cada tela. O fluxo completo com navegador real fica no E2E com Playwright, em `e2e/`.
+
+## Organização
+
+| Pasta | Conteúdo |
+| --- | --- |
+| `src/features/<funcionalidade>/` | Telas, serviço da API (`*Service.ts`), tipos do contrato e testes de cada funcionalidade: `auth`, `usuarios`, `estudos`, `candidatos`, `agenda`, `visitas`, `historico`, `solicitacoes` e `painel` |
+| `src/features/auth/permissoes.ts` | O que cada perfil pode fazer na web, igual às regras do backend |
+| `src/routes/AppRoutes.tsx` | Rotas, cada uma protegida pela permissão do perfil |
+| `src/services/api.ts` | Cliente HTTP (axios) com o token da sessão e a volta ao login quando o token expira |
+| `src/estilos/` | CSS por área, com as cores do protótipo no Figma |

@@ -78,7 +78,7 @@ Quando o participante é retirado do estudo, a vaga dele volta a ficar disponív
 | Após a elegibilidade e a inclusão, o candidato passa a ser um usuário (`usuario_id` opcional no candidato) | Decidido |
 | Se a pessoa já tem usuário (aceita em outro estudo), reaproveita o mesmo id, sem criar outro | Decidido |
 | Quem tem visita é o participante (usuário), não o candidato | Decidido |
-| Solicitação de reagendamento e solicitação de retirada ficam em tabelas separadas | Decidido |
+| Solicitação de reagendamento e solicitação de retirada ficam em tabelas separadas | Substituída na Sprint 4: uma tabela `solicitacao` com `tipo` ([MER-v3](MER-v3.md), decisão 11) |
 | Entidade `Avaliações` mantida como está no diagrama atual | Decidido |
 | Equipe do estudo (pesquisadores e coordenador) como tabela de vínculo com o estudo | Sugerido, a confirmar |
 | Turma (agrupar participantes) e visita ligada à turma | Fora do escopo (premissa da dúvida 4) |
@@ -175,12 +175,15 @@ flowchart TD
 | `visita_prevista` e `atividade` (RF06) | Falta | A confirmar |
 | `Visita` | Existe, incompleta | Ligar ao participante (usuário) e à visita prevista |
 | `Avaliações` | Existe | Mantida; depende da dúvida 3 |
-| Solicitação de reagendamento | Falta | Rascunho abaixo |
-| Solicitação de retirada | Falta | Rascunho abaixo |
+| Solicitação de reagendamento | Feita na V15 | Tabela `solicitacao` do [MER-v3](MER-v3.md) |
+| Solicitação de retirada | Feita na V15 | Tabela `solicitacao` do [MER-v3](MER-v3.md) |
 | Equipe / Turma | Falta | Depende da dúvida 4 |
 | Auditoria | Falta | Backlog; nenhum RF exige hoje |
 
-### Rascunho das tabelas de solicitações (a revisar)
+### Rascunho das tabelas de solicitações (substituído)
+
+> [!NOTE]
+> Este rascunho ficou só como histórico. Na Sprint 4 os dois pedidos viraram uma tabela só, `solicitacao`, ligada à participação (`candidato_id`): veja o [MER-v3](MER-v3.md), decisões 11 a 15 e seção 3.4.
 
 **`solicitacao_reagendamento`**
 

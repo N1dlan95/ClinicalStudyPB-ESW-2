@@ -64,7 +64,7 @@ class ParticipanteControllerTest {
 	@Test
 	void visitasUsamOUsuarioDoToken() throws Exception {
 		when(servico.visitas(40L)).thenReturn(List.of(new VisitaDoParticipanteResponse(12L, 3L, "Estudo de Controle Glicêmico",
-				"Visita inicial", LocalDateTime.of(2026, 12, 1, 9, 0), "Sala 2", StatusVisita.REALIZADA)));
+				"Visita inicial", LocalDateTime.of(2026, 12, 1, 9, 0), "Sala 2", StatusVisita.REALIZADA, null)));
 
 		mvc.perform(get("/participantes/me/visitas").with(participante(40L)))
 				.andExpect(status().isOk())

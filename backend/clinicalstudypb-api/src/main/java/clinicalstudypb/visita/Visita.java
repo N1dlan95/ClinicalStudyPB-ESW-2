@@ -62,6 +62,10 @@ public class Visita {
 	@JoinColumn(name = "status_registrado_por_id")
 	private Usuario statusRegistradoPor;
 
+	// RF19: quando o participante confirmou pelo app que vai à visita
+	@Column(name = "presenca_confirmada_em")
+	private LocalDateTime presencaConfirmadaEm;
+
 	@Column(name = "criado_em", nullable = false, updatable = false)
 	private LocalDateTime criadoEm;
 
@@ -92,10 +96,12 @@ public class Visita {
 		atualizadoEm = LocalDateTime.now();
 	}
 
-	// As validações (estado da visita, janela) ficam no VisitaService
+	// As validações (estado da visita, janela) ficam no VisitaService. A confirmação era da data antiga: o
+	// participante precisa confirmar de novo (RF19)
 	public void reagendar(LocalDateTime dataHora, String local) {
 		this.dataHora = dataHora;
 		this.local = local;
+		this.presencaConfirmadaEm = null;
 	}
 
 	// RF13: realizada, ausente ou cancelada
@@ -104,6 +110,11 @@ public class Visita {
 		this.observacao = observacao;
 		this.statusRegistradoPor = responsavel;
 		this.statusRegistradoEm = LocalDateTime.now();
+	}
+
+	// RF19: as regras (visita agendada, do próprio participante, sem confirmação anterior) ficam no service
+	public void confirmarPresenca() {
+		this.presencaConfirmadaEm = LocalDateTime.now();
 	}
 
 	public Long getId() {
@@ -144,6 +155,10 @@ public class Visita {
 
 	public Usuario getStatusRegistradoPor() {
 		return statusRegistradoPor;
+	}
+
+	public LocalDateTime getPresencaConfirmadaEm() {
+		return presencaConfirmadaEm;
 	}
 
 	public LocalDateTime getCriadoEm() {

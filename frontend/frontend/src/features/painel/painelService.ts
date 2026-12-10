@@ -1,34 +1,20 @@
-import { isAxiosError } from 'axios'
 import { api } from '../../services/api'
+import { ErroServidor, lerErroHttp } from '../../services/erroApi'
 import type { StatusVisitaAgendada } from '../agenda/tipos'
 import type { StatusCandidato } from '../candidatos/tipos'
 import type { PainelEstudo } from './tipos'
 
 // Integração com o painel de acompanhamento (RF21). Backend: T-123, GET /estudos/{id}/painel.
 
-interface ErroApi {
-  codigo?: string
-  mensagem?: string
-}
-
-export class ErroPainelApi extends Error {
-  readonly status: number | null
-  readonly codigo: string | null
-
-  constructor(mensagem: string, status: number | null, codigo: string | null) {
-    super(mensagem)
-    this.status = status
-    this.codigo = codigo
-  }
-}
+export class ErroPainelApi extends ErroServidor {}
 
 export function traduzirErro(erro: unknown): ErroPainelApi {
   if (erro instanceof ErroPainelApi) return erro
-  if (!isAxiosError(erro)) {
+  const http = lerErroHttp(erro)
+  if (!http) {
     return new ErroPainelApi('Não foi possível falar com o servidor. Tente novamente.', null, null)
   }
-  const status = erro.response?.status ?? null
-  const corpo = (erro.response?.data ?? {}) as ErroApi
+  const { status, corpo } = http
   const codigo = corpo.codigo ?? null
   switch (status) {
     case 403:

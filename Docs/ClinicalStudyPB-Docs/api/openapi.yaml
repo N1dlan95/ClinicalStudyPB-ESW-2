@@ -681,6 +681,60 @@ paths:
         "409":
           $ref: "#/components/responses/Conflito"
 
+  /estudos/{id}/painel:
+    parameters:
+      - $ref: "#/components/parameters/IdPath"
+    get:
+      tags: [Estudos]
+      summary: Painel de acompanhamento do estudo (RF21)
+      description: "Perfis permitidos: PESQUISADOR, COORDENADOR, ADMINISTRADOR."
+      responses:
+        "200":
+          description: Contagens do estudo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PainelResponse"
+        "401":
+          $ref: "#/components/responses/NaoAutenticado"
+        "403":
+          $ref: "#/components/responses/SemPermissao"
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
+
+  /estudos/{id}/relatorio:
+    parameters:
+      - $ref: "#/components/parameters/IdPath"
+    get:
+      tags: [Estudos]
+      summary: Relatório de recrutamento e acompanhamento (RF22)
+      description: |
+        Perfis permitidos: PESQUISADOR, COORDENADOR, ADMINISTRADOR.
+        Retorna CSV (Content-Disposition attachment). Células de texto que começam com
+        =, +, - ou @ recebem prefixo ' (proteção contra CSV injection).
+      responses:
+        "200":
+          description: CSV gerado
+          headers:
+            Content-Disposition:
+              description: Nome do arquivo (relatorio-estudo-{id}.csv)
+              schema:
+                type: string
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+              example: |
+                Tipo;Nome;EmailOuVisita;Status;DataOuDetalhe
+                Candidato;Maria Silva;maria@example.com;INCLUIDO;2026-11-01
+                Visita;Joao Souza;Consulta inicial;AGENDADA;2026-12-01T10:00
+        "401":
+          $ref: "#/components/responses/NaoAutenticado"
+        "403":
+          $ref: "#/components/responses/SemPermissao"
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
   /estudos/{id}/candidatos:
     parameters:
       - $ref: "#/components/parameters/IdPath"
@@ -1848,6 +1902,26 @@ components:
             $ref: "#/components/schemas/Erro"
 
   schemas:
+    PainelResponse:
+      type: object
+      required: [totalCandidatos, participantesIncluidos, visitasRealizadas, visitasPendentes]
+      properties:
+        totalCandidatos:
+          type: integer
+          format: int64
+          example: 10
+        participantesIncluidos:
+          type: integer
+          format: int64
+          example: 5
+        visitasRealizadas:
+          type: integer
+          format: int64
+          example: 20
+        visitasPendentes:
+          type: integer
+          format: int64
+          example: 8
     AtividadeEntrada:
       type: object
       required: [ordem, descricao]

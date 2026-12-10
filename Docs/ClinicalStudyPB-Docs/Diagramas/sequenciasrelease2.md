@@ -1,6 +1,6 @@
 # ClinicalStudyPB: diagramas de sequência da Release 2
 
-Os dois fluxos novos da Release 2. As rotas são as do [`openapi.yaml`](../api/openapi.yaml) (task 3749) e as tabelas são as do [MER-v3](MER-v3.md). Se uma rota mudar, este documento muda no mesmo PR.
+Os fluxos novos da Release 2. As rotas são as do [`openapi.yaml`](../api/openapi.yaml) (tasks 3749 e 4367) e as tabelas são as do [MER-v3](MER-v3.md). Se uma rota mudar, este documento muda no mesmo PR.
 
 Todas as chamadas, menos o login, levam o token no cabeçalho `Authorization: Bearer <token>`. Um perfil sem permissão recebe 403 `SEM_PERMISSAO` em qualquer rota (omitido nos diagramas).
 
@@ -119,3 +119,75 @@ sequenceDiagram
 ```
 
 Se o token vencer durante o uso, qualquer rota responde 401 e o app volta para a tela de login.
+
+## 3. Pedidos pelo app e decisão do coordenador (RF19 e RF20)
+
+O participante confirma a presença ou pede o reagendamento de uma visita, ou pede para sair do estudo. O pedido fica pendente até o coordenador aprovar (e o sistema aplicar o pedido) ou recusar com uma justificativa. A tabela é a `solicitacao` do [MER-v3](MER-v3.md) (seção 3.4).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor P as Participante
+    participant M as App
+    participant A as API
+    participant B as Banco
+    participant W as Web
+    actor C as Coordenador
+
+    Note over P,B: RF19: confirmar presença
+    P->>M: Confirma presença na próxima visita
+    M->>A: POST /participantes/me/visitas/{id}/confirmacao
+    alt Visita de outra pessoa
+        A-->>M: 404 NAO_ENCONTRADO
+    else Visita não agendada, já passou ou presença já confirmada
+        A-->>M: 409 VISITA_NAO_AGENDADA, VISITA_JA_PASSOU ou PRESENCA_JA_CONFIRMADA
+        M-->>P: Mostra a mensagem
+    else Visita agendada e futura
+        A->>B: UPDATE visita (presenca_confirmada_em)
+        A-->>M: 200 Visita
+        M-->>P: Presença confirmada
+    end
+
+    Note over P,B: RF19 e RF20: pedir reagendamento ou retirada
+    P->>M: Informa a nova data e o motivo (ou o motivo da retirada)
+    M->>A: POST /participantes/me/visitas/{id}/reagendamento ou POST /participantes/me/estudos/{estudoId}/retirada
+    alt Já existe pedido pendente
+        A-->>M: 409 SOLICITACAO_PENDENTE
+        M-->>P: Mostra que o pedido anterior aguarda o coordenador
+    else Pedido válido
+        A->>B: INSERT solicitacao (PENDENTE)
+        A-->>M: 201 Solicitacao
+        M-->>P: Pedido enviado
+    end
+
+    Note over C,B: Decisão do coordenador
+    C->>W: Abre os pedidos do estudo
+    W->>A: GET /estudos/{id}/solicitacoes?status=PENDENTE
+    A-->>W: 200 Lista de pedidos
+    alt Aprova
+        C->>W: Aprova o pedido
+        W->>A: POST /solicitacoes/{id}/aprovacao
+        alt Reagendamento
+            A->>B: UPDATE visita (nova data, mesmo horário, dentro da janela)
+        else Retirada
+            A->>B: UPDATE candidato (RETIRADO) e visitas AGENDADAS (CANCELADA)
+        end
+        A->>B: UPDATE solicitacao (APROVADA, quem e quando)
+        A-->>W: 200 Solicitacao
+    else Recusa
+        C->>W: Recusa com justificativa
+        W->>A: POST /solicitacoes/{id}/recusa
+        A->>B: UPDATE solicitacao (RECUSADA, justificativa)
+        A-->>W: 200 Solicitacao
+    else Pedido já decidido por outra pessoa
+        A-->>W: 409 SOLICITACAO_JA_DECIDIDA
+        W-->>C: Pede para atualizar a lista
+    end
+
+    Note over P,A: O participante acompanha a decisão
+    P->>M: Abre os pedidos
+    M->>A: GET /participantes/me/solicitacoes
+    A-->>M: 200 Pedidos com status, decisão e justificativa
+```
+
+Se a regra recusar a aprovação (por exemplo, a data pedida fora da janela ou o estudo encerrado), a API responde o erro e o pedido continua PENDENTE: o coordenador pode aprovar com outra data e hora (`{dataHora}` no corpo) ou recusar.

@@ -270,7 +270,7 @@ A tela consome `GET /estudos/{id}/painel` (task T-123), que ainda não está na 
 
 Relatório simplificado por estudo com o funil de recrutamento (cadastrados, elegíveis, inelegíveis, incluídos e retirados), as visitas por status com a taxa de comparecimento e a lista de retiradas com o motivo, com opções de imprimir e baixar CSV. Pesquisador e coordenador acessam.
 
-A tela está no PR #85 (T-127) e o endpoint `GET /estudos/{id}/relatorio` (T-126) ainda não existe. As capturas foram tiradas na branch do PR #85, com a resposta do endpoint simulada a partir do banco do seed, como no painel. Sem o endpoint, a tela mostra o erro com "Tentar novamente".
+A tela (T-127, PR #85) já está na `develop`, mas o endpoint `GET /estudos/{id}/relatorio` (T-126) ainda não existe. As capturas foram tiradas com o código do PR #85 e a resposta do endpoint simulada a partir do banco do seed, como no painel. Sem o endpoint, a tela mostra o erro com "Tentar novamente".
 
 | Situação | Captura |
 | --- | --- |

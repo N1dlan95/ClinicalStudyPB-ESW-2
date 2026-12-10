@@ -131,6 +131,11 @@ export function EstudosListaPage() {
                         Solicitações
                       </Link>
                     )}
+                    {pode('verRelatorio') && (
+                      <Link to={`/estudos/${estudo.id}/relatorio`} className="link">
+                        Relatório
+                      </Link>
+                    )}
                     {pode('editarEstudos') && (
                       <>
                         <Link to={`/estudos/${estudo.id}/criterios`} className="link">

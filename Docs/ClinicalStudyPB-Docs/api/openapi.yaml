@@ -6,8 +6,9 @@ info:
   description: |
     Contrato da API REST do ClinicalStudyPB, compartilhada pela aplicação web e pelo aplicativo mobile.
 
-    **Escopo:** RF01 a RF18. As rotas de RF14 a RF18 (resultados, histórico, retirada e app do participante)
-    são o contrato da Sprint 3 (task 3749): a web e o mobile podem montar as telas antes de o backend ficar pronto.
+    **Escopo:** RF01 a RF20. As rotas de RF14 a RF18 (resultados, histórico, retirada e app do participante)
+    são o contrato da Sprint 3 (task 3749). As de RF19 e RF20 (confirmação de presença e pedidos de reagendamento
+    e de retirada pelo app, decididos pelo coordenador) são da Sprint 4 (tasks 4334 a 4341).
     O modelo de dados está no `MER-v3.md`.
 
     **Autenticação:** token JWT no cabeçalho `Authorization: Bearer <token>`, obtido em `POST /auth/login`.
@@ -41,7 +42,12 @@ info:
     | 409 | `VISITA_AINDA_NAO_OCORREU` | Realizada ou ausente antes da data marcada (RF13) |
     | 409 | `VISITA_NAO_REALIZADA` | Resultado em visita que não está REALIZADA (RF14, novo) |
     | 409 | `ATIVIDADE_FORA_DA_VISITA` | Atividade que não pertence à visita prevista da visita (RF14, novo) |
-    | 409 | `PARTICIPANTE_JA_RETIRADO` | Retirada de quem já foi retirado (RF16, novo) |
+    | 409 | `PARTICIPANTE_JA_RETIRADO` | Retirada, pedido ou decisão de quem já foi retirado (RF16, RF19, RF20) |
+    | 409 | `VISITA_NAO_AGENDADA` | Confirmação, pedido ou aprovação de reagendamento de visita que não está AGENDADA (RF19) |
+    | 409 | `VISITA_JA_PASSOU` | Confirmação ou pedido de reagendamento de visita cuja data já passou (RF19) |
+    | 409 | `PRESENCA_JA_CONFIRMADA` | Presença na visita já confirmada (RF19) |
+    | 409 | `SOLICITACAO_PENDENTE` | Já existe pedido pendente da mesma visita ou da mesma participação (RF19, RF20) |
+    | 409 | `SOLICITACAO_JA_DECIDIDA` | Pedido já aprovado ou recusado (RF19, RF20) |
 
     Todos os dados são fictícios.
 
@@ -79,7 +85,13 @@ tags:
   - name: Retirada
     description: Retirada do participante do estudo (RF16, task 3768)
   - name: App do participante
-    description: Estudos e visitas do participante logado (RF17 e RF18, tasks 3773 e 3775). Somente PARTICIPANTE.
+    description: |
+      Estudos, visitas e pedidos do participante logado (RF17 a RF20, tasks 3773, 3775, 4335 e 4339).
+      Somente PARTICIPANTE.
+  - name: Solicitações
+    description: |
+      Pedidos de reagendamento (RF19) e de retirada (RF20) feitos pelo app e decididos pelo coordenador
+      (task 4341). Somente COORDENADOR.
 
 security:
   - bearerAuth: []
@@ -1439,6 +1451,321 @@ paths:
         "403":
           $ref: "#/components/responses/SemPermissao"
 
+  /participantes/me/visitas/{id}/confirmacao:
+    parameters:
+      - $ref: "#/components/parameters/IdPath"
+    post:
+      tags: [App do participante]
+      summary: Confirma a presença em uma visita (RF19, task 4335)
+      description: |
+        Perfil permitido: PARTICIPANTE. Só nas visitas do usuário do token: visita de outra pessoa responde 404.
+        Regras: participação INCLUIDO (409 `PARTICIPANTE_NAO_INCLUIDO`); estudo não encerrado
+        (409 `ESTUDO_ENCERRADO`); visita AGENDADA (409 `VISITA_NAO_AGENDADA`) e ainda no futuro
+        (409 `VISITA_JA_PASSOU`); uma confirmação por visita (409 `PRESENCA_JA_CONFIRMADA`).
+      responses:
+        "200":
+          description: Presença confirmada
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VisitaDoParticipante"
+              example:
+                id: 13
+                estudoId: 3
+                estudoTitulo: Estudo de Controle Glicêmico
+                nome: Retorno de 30 dias
+                dataHora: "2026-12-30T09:00:00"
+                local: Consultório 1
+                status: AGENDADA
+                presencaConfirmadaEm: "2026-12-20T18:40:00"
+        "401":
+          $ref: "#/components/responses/NaoAutenticado"
+        "403":
+          $ref: "#/components/responses/SemPermissao"
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
+        "409":
+          description: Regra de negócio
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+              example:
+                timestamp: "2026-12-10T16:30:00-03:00"
+                status: 409
+                codigo: PRESENCA_JA_CONFIRMADA
+                mensagem: A presença nesta visita já foi confirmada
+
+  /participantes/me/visitas/{id}/reagendamento:
+    parameters:
+      - $ref: "#/components/parameters/IdPath"
+    post:
+      tags: [App do participante]
+      summary: Pede o reagendamento de uma visita (RF19, task 4335)
+      description: |
+        Perfil permitido: PARTICIPANTE. Cria um pedido PENDENTE para o coordenador decidir; a visita não muda
+        até a aprovação. Mesmas regras da confirmação (visita do próprio usuário, participação INCLUIDO, estudo
+        aberto, visita AGENDADA e futura), mais: `dataSugerida` depois de hoje e diferente da data atual da visita
+        e `motivo` obrigatório, até 500 caracteres (400 `VALIDACAO`); um pedido pendente por visita
+        (409 `SOLICITACAO_PENDENTE`). A janela do protocolo é conferida na aprovação.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReagendamentoEntrada"
+            example:
+              dataSugerida: "2027-01-02"
+              motivo: Vou estar viajando a trabalho na data marcada
+      responses:
+        "201":
+          description: Pedido criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Solicitacao"
+        "400":
+          $ref: "#/components/responses/RequisicaoInvalida"
+        "401":
+          $ref: "#/components/responses/NaoAutenticado"
+        "403":
+          $ref: "#/components/responses/SemPermissao"
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
+        "409":
+          description: Regra de negócio
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+              example:
+                timestamp: "2026-12-10T16:30:00-03:00"
+                status: 409
+                codigo: SOLICITACAO_PENDENTE
+                mensagem: Já existe um pedido de reagendamento desta visita aguardando a decisão do coordenador
+
+  /participantes/me/estudos/{estudoId}/retirada:
+    parameters:
+      - name: estudoId
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    post:
+      tags: [App do participante]
+      summary: Pede a retirada de um estudo (RF20, task 4339)
+      description: |
+        Perfil permitido: PARTICIPANTE. Cria um pedido de retirada PENDENTE; o participante continua INCLUIDO
+        até o coordenador aprovar. Estudo em que a conta não participa responde 404.
+        Regras: não retirado antes (409 `PARTICIPANTE_JA_RETIRADO`); participação INCLUIDO
+        (409 `PARTICIPANTE_NAO_INCLUIDO`); estudo não encerrado (409 `ESTUDO_ENCERRADO`); um pedido de
+        retirada pendente por participação (409 `SOLICITACAO_PENDENTE`); `motivo` obrigatório, até 500 caracteres.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RetiradaEntrada"
+            example:
+              motivo: Não consigo conciliar as visitas com o novo horário de trabalho
+      responses:
+        "201":
+          description: Pedido criado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Solicitacao"
+        "400":
+          $ref: "#/components/responses/RequisicaoInvalida"
+        "401":
+          $ref: "#/components/responses/NaoAutenticado"
+        "403":
+          $ref: "#/components/responses/SemPermissao"
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
+        "409":
+          $ref: "#/components/responses/Conflito"
+
+  /participantes/me/solicitacoes:
+    get:
+      tags: [App do participante]
+      summary: Pedidos do participante logado (RF19, RF20, task 4341)
+      description: |
+        Perfil permitido: PARTICIPANTE. Pedidos de todas as participações do usuário do token, mais recentes
+        primeiro, com a decisão do coordenador quando houver.
+      responses:
+        "200":
+          description: Pedidos do usuário logado
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Solicitacao"
+        "401":
+          $ref: "#/components/responses/NaoAutenticado"
+        "403":
+          $ref: "#/components/responses/SemPermissao"
+
+  /estudos/{id}/solicitacoes:
+    parameters:
+      - $ref: "#/components/parameters/IdPath"
+    get:
+      tags: [Solicitações]
+      summary: Lista os pedidos dos participantes do estudo (RF19, RF20, task 4341)
+      description: Perfil permitido COORDENADOR. Mais recentes primeiro, com filtros opcionais de status e tipo.
+      parameters:
+        - name: status
+          in: query
+          schema:
+            $ref: "#/components/schemas/StatusSolicitacao"
+        - name: tipo
+          in: query
+          schema:
+            $ref: "#/components/schemas/TipoSolicitacao"
+      responses:
+        "200":
+          description: Pedidos do estudo
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Solicitacao"
+              example:
+                - id: 30
+                  tipo: REAGENDAMENTO
+                  status: PENDENTE
+                  participante:
+                    candidatoId: 7
+                    nome: Paula Participante
+                    email: participante@clinicalstudypb.test
+                  estudo:
+                    id: 3
+                    titulo: Estudo de Controle Glicêmico
+                  visita:
+                    id: 13
+                    nome: Retorno de 30 dias
+                    dataHora: "2026-12-30T09:00:00"
+                    local: Consultório 1
+                  motivo: Vou estar viajando a trabalho na data marcada
+                  dataSugerida: "2027-01-02"
+                  criadaEm: "2026-12-20T19:20:00"
+                  decididaEm: null
+                  decididaPor: null
+                  justificativa: null
+                - id: 31
+                  tipo: RETIRADA
+                  status: RECUSADA
+                  participante:
+                    candidatoId: 8
+                    nome: Lucas Mendes
+                    email: participante2@clinicalstudypb.test
+                  estudo:
+                    id: 3
+                    titulo: Estudo de Controle Glicêmico
+                  visita: null
+                  motivo: Não consigo conciliar as visitas com o novo horário de trabalho
+                  dataSugerida: null
+                  criadaEm: "2026-12-18T08:15:00"
+                  decididaEm: "2026-12-19T11:00:00"
+                  decididaPor: Carla Coordenadora
+                  justificativa: Combinamos visitas no fim da tarde e o participante decidiu continuar
+        "401":
+          $ref: "#/components/responses/NaoAutenticado"
+        "403":
+          $ref: "#/components/responses/SemPermissao"
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
+
+  /solicitacoes/{id}/aprovacao:
+    parameters:
+      - $ref: "#/components/parameters/IdPath"
+    post:
+      tags: [Solicitações]
+      summary: Aprova um pedido (RF19, RF20, task 4341)
+      description: |
+        Perfil permitido: COORDENADOR. Aplica o pedido e registra quem decidiu e quando; se a regra recusar,
+        o pedido continua PENDENTE.
+        **Reagendamento:** a visita vai para `dataSugerida`, no mesmo horário e local, ou para a `dataHora`
+        informada no corpo (opcional). Vale a regra de `PUT /visitas/{id}`: data dentro da janela do protocolo
+        (400 `VALIDACAO`), visita AGENDADA (409 `VISITA_NAO_AGENDADA`) e participante não retirado
+        (409 `PARTICIPANTE_JA_RETIRADO`). Data pedida que já passou exige a `dataHora` (400 `VALIDACAO`).
+        **Retirada:** aplica a retirada de `POST /candidatos/{candidatoId}/retirada` com o motivo do participante:
+        visitas AGENDADAS canceladas e vaga liberada (409 `ESTUDO_ENCERRADO`, `PARTICIPANTE_JA_RETIRADO` ou
+        `PARTICIPANTE_NAO_INCLUIDO` quando não for possível).
+        Pedido já decidido: 409 `SOLICITACAO_JA_DECIDIDA`.
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AprovacaoEntrada"
+            example:
+              dataHora: "2027-01-03T14:00:00"
+      responses:
+        "200":
+          description: Pedido aprovado e aplicado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Solicitacao"
+        "400":
+          $ref: "#/components/responses/RequisicaoInvalida"
+        "401":
+          $ref: "#/components/responses/NaoAutenticado"
+        "403":
+          $ref: "#/components/responses/SemPermissao"
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
+        "409":
+          description: Regra de negócio
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Erro"
+              example:
+                timestamp: "2026-12-10T16:30:00-03:00"
+                status: 409
+                codigo: SOLICITACAO_JA_DECIDIDA
+                mensagem: Esta solicitação já foi aprovada
+
+  /solicitacoes/{id}/recusa:
+    parameters:
+      - $ref: "#/components/parameters/IdPath"
+    post:
+      tags: [Solicitações]
+      summary: Recusa um pedido (RF19, RF20, task 4341)
+      description: |
+        Perfil permitido: COORDENADOR. Nada muda na visita nem na participação. A `justificativa` é obrigatória
+        (até 500 caracteres) e aparece para o participante no app. Pedido já decidido: 409 `SOLICITACAO_JA_DECIDIDA`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RecusaEntrada"
+            example:
+              justificativa: A data pedida fica fora da janela do protocolo
+      responses:
+        "200":
+          description: Pedido recusado
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Solicitacao"
+        "400":
+          $ref: "#/components/responses/RequisicaoInvalida"
+        "401":
+          $ref: "#/components/responses/NaoAutenticado"
+        "403":
+          $ref: "#/components/responses/SemPermissao"
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
+        "409":
+          $ref: "#/components/responses/Conflito"
+
 components:
   securitySchemes:
     bearerAuth:
@@ -2172,6 +2499,121 @@ components:
         status:
           type: string
           enum: [AGENDADA, REALIZADA, AUSENTE]
+        presencaConfirmadaEm:
+          type: string
+          format: date-time
+          nullable: true
+          description: Quando o participante confirmou a presença pelo app (RF19); nulo se não confirmou
+
+    TipoSolicitacao:
+      type: string
+      enum: [REAGENDAMENTO, RETIRADA]
+
+    StatusSolicitacao:
+      type: string
+      enum: [PENDENTE, APROVADA, RECUSADA]
+
+    ReagendamentoEntrada:
+      type: object
+      required: [dataSugerida, motivo]
+      additionalProperties: false
+      properties:
+        dataSugerida:
+          type: string
+          format: date
+          description: Data desejada, depois de hoje e diferente da data atual da visita
+        motivo:
+          type: string
+          minLength: 1
+          maxLength: 500
+
+    AprovacaoEntrada:
+      type: object
+      additionalProperties: false
+      description: Opcional. Só vale no reagendamento, para o coordenador marcar outra data e hora.
+      properties:
+        dataHora:
+          type: string
+          format: date-time
+          description: Nova data e hora, no futuro e dentro da janela do protocolo
+
+    RecusaEntrada:
+      type: object
+      required: [justificativa]
+      additionalProperties: false
+      properties:
+        justificativa:
+          type: string
+          minLength: 1
+          maxLength: 500
+
+    Solicitacao:
+      type: object
+      description: |
+        Pedido do participante (RF19, RF20). `visita` e `dataSugerida` só existem no reagendamento;
+        `decididaEm`, `decididaPor` e `justificativa`, depois da decisão (justificativa só na recusa).
+      properties:
+        id:
+          type: integer
+          format: int64
+        tipo:
+          $ref: "#/components/schemas/TipoSolicitacao"
+        status:
+          $ref: "#/components/schemas/StatusSolicitacao"
+        participante:
+          type: object
+          properties:
+            candidatoId:
+              type: integer
+              format: int64
+            nome:
+              type: string
+            email:
+              type: string
+        estudo:
+          type: object
+          properties:
+            id:
+              type: integer
+              format: int64
+            titulo:
+              type: string
+        visita:
+          type: object
+          nullable: true
+          properties:
+            id:
+              type: integer
+              format: int64
+            nome:
+              type: string
+              description: Nome da visita prevista
+            dataHora:
+              type: string
+              format: date-time
+            local:
+              type: string
+              nullable: true
+        motivo:
+          type: string
+        dataSugerida:
+          type: string
+          format: date
+          nullable: true
+        criadaEm:
+          type: string
+          format: date-time
+        decididaEm:
+          type: string
+          format: date-time
+          nullable: true
+        decididaPor:
+          type: string
+          nullable: true
+          description: Nome do coordenador que decidiu
+        justificativa:
+          type: string
+          nullable: true
 
     PerfilTipo:
       type: string

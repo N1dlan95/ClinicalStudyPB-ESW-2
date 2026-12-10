@@ -1,0 +1,29 @@
+/* Relatório do estudo (RF22, T-127) */
+.relatorio__acoes { display: flex; gap: 8px; }
+.relatorio__selecao { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding: 12px 16px; }
+.relatorio__selecao label { font-size: 12px; font-weight: 600; }
+.relatorio__selecao select { min-width: 280px; }
+.relatorio__erro { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.relatorio__secao { margin-bottom: 24px; }
+.relatorio__secao h2 { margin: 0 0 10px; font-size: 15px; }
+
+/* Layout de impressão: só o relatório, sem menu lateral, abas e botões */
+@media print {
+  .painel__lateral,
+  .nao-imprimir {
+    display: none !important;
+  }
+  .painel,
+  .painel__conteudo {
+    display: block;
+    background: #fff;
+    padding: 0;
+  }
+  .relatorio .cartao {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+  .relatorio__secao {
+    break-inside: avoid;
+  }
+}

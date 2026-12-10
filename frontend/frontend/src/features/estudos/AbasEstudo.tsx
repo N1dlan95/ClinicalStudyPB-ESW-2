@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { AuthContext } from '../auth/AuthContext'
 import { temPermissao, type Permissao } from '../auth/permissoes'
 
-export type AbaEstudo = 'dados' | 'criterios' | 'visitas' | 'estado' | 'agenda' | 'solicitacoes' | 'painel'
+export type AbaEstudo = 'dados' | 'criterios' | 'visitas' | 'estado' | 'agenda' | 'solicitacoes' | 'painel' | 'relatorio'
 
 export function AbasEstudo({ estudoId, ativa }: { estudoId: number; ativa: AbaEstudo }) {
   const auth = useContext(AuthContext)
@@ -48,6 +48,11 @@ export function AbasEstudo({ estudoId, ativa }: { estudoId: number; ativa: AbaEs
       {pode('decidirSolicitacoes') && (
         <Link to={`/estudos/${estudoId}/solicitacoes`} className={classe('solicitacoes')}>
           Solicitações
+        </Link>
+      )}
+      {pode('verRelatorio') && (
+        <Link to={`/estudos/${estudoId}/relatorio`} className={classe('relatorio')}>
+          Relatório
         </Link>
       )}
     </nav>

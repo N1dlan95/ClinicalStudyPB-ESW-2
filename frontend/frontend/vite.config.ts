@@ -17,6 +17,8 @@ export default defineConfig({
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html'],
+      // T-135: a execução falha abaixo de 80% das linhas
+      thresholds: { lines: 80 },
     },
   },
 })

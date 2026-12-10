@@ -42,6 +42,8 @@ public interface CandidatoRepository extends JpaRepository<Candidato, Long> {
 
 	long countByEstudoIdAndStatus(Long estudoId, StatusCandidato status);
 
+	long countByEstudoId(Long estudoId);
+
 	// Trava o candidato até o fim da transação: duas inclusões dele ao mesmo tempo não passam juntas
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@Query("select c from Candidato c where c.id = :id")

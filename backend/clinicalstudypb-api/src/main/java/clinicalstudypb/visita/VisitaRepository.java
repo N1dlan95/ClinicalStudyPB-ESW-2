@@ -68,4 +68,7 @@ public interface VisitaRepository extends JpaRepository<Visita, Long> {
 			""")
 	List<Visita> buscarDaConta(@Param("usuarioId") Long usuarioId, @Param("status") Collection<StatusVisita> status);
 
+	@Query("select count(v) from Visita v where v.participante.estudo.id = :estudoId and v.status = :status")
+	long countByEstudoIdAndStatus(@Param("estudoId") Long estudoId, @Param("status") StatusVisita status);
+
 }

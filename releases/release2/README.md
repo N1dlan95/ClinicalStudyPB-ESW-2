@@ -11,7 +11,7 @@ Documentação da segunda release do ClinicalStudyPB, que reúne as Sprints 3 e 
 
 ## 1. Requisitos da release: situação final
 
-Situação em 07/12/2026, conferida na `develop` e nos PRs abertos. Se algum PR for mesclado antes da tag `release2` (T-141), atualizar a linha do requisito correspondente.
+Situação em 10/12/2026, conferida na `develop` e nos PRs abertos. Se algum PR for mesclado antes da tag `release2` (T-141), atualizar a linha do requisito correspondente.
 
 | RF | Requisito | Sprint | Concluído | Parcial | Não implementado | Justificativa |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -22,9 +22,9 @@ Situação em 07/12/2026, conferida na `develop` e nos PRs abertos. Se algum PR 
 | RF16 | Retirada do participante | 3 | ☒ | ☐ | ☐ | Motivo obrigatório; cancela as visitas agendadas e libera a vaga |
 | RF17 | App: estudos do participante | 3 | ☒ | ☐ | ☐ | Tela Estudos com a API real, inclusive a participação retirada |
 | RF18 | App: visitas do participante | 3 | ☒ | ☐ | ☐ | Tela Visitas com próximas visitas e histórico; RF19 e RF20 ocultos |
-| RF19 | App: confirmar presença ou pedir reagendamento | 4 | ☐ | ☒ | ☐ | API pronta no PR #84 (confirmação, pedido de reagendamento e decisão do coordenador) e tela do coordenador no PR #83, os dois com CI verde e aguardando merge. Telas do app sem PR no GitHub |
-| RF20 | App: pedir retirada voluntária | 4 | ☐ | ☒ | ☐ | API do pedido e da decisão no PR #84 e tela do coordenador no PR #83, aguardando merge. A aprovação reaproveita a retirada do RF16 (cancela as visitas e libera a vaga). Tela do app sem PR no GitHub |
-| RF21 | Painel com candidatos, incluídos e visitas | 4 | ☐ | ☐ | ☒ | Endpoint (T-123) e telas web (T-124 e T-125) ainda sem código no repositório |
+| RF19 | App: confirmar presença ou pedir reagendamento | 4 | ☐ | ☒ | ☐ | Tela do coordenador já mesclada na `develop` (PR #83). API (confirmação, pedido de reagendamento e decisão do coordenador) no PR #84, com CI verde e aguardando merge. Telas do app sem PR no GitHub |
+| RF20 | App: pedir retirada voluntária | 4 | ☐ | ☒ | ☐ | Tela do coordenador já mesclada na `develop` (PR #83). API do pedido e da decisão no PR #84, aguardando merge. A aprovação reaproveita a retirada do RF16 (cancela as visitas e libera a vaga). Tela do app sem PR no GitHub |
+| RF21 | Painel com candidatos, incluídos e visitas | 4 | ☐ | ☒ | ☐ | Telas web do painel (T-124 e T-125) no PR #88. Falta o endpoint (T-123) |
 | RF22 | Relatório de recrutamento e acompanhamento | 4 | ☐ | ☒ | ☐ | Tela web com impressão e CSV (PR #85) e testes de componente (PR #86), com CI verde. Falta o endpoint `GET /estudos/{id}/relatorio` (T-126) |
 
 O login do app com a API real (RF02 e RF03 no app) também foi entregue na Sprint 3.
@@ -35,16 +35,16 @@ O login do app com a API real (RF02 e RF03 no app) também foi entregue na Sprin
 | --- | --- | --- |
 | Previstos | 11 | RF12 a RF22 |
 | Concluídos | 7 | RF12 a RF18 (Sprint 3) |
-| Parciais | 3 | RF19, RF20 e RF22 |
-| Não implementados | 1 | RF21 |
+| Parciais | 4 | RF19 a RF22 |
+| Não implementados | 0 | — |
 
 ### Problemas conhecidos
 
 | # | Problema | Impacto | Situação |
 | --- | --- | --- | --- |
 | 1 | O endpoint do relatório (T-126) ainda não existe | A tela do relatório (RF22) mostra "Não foi possível carregar o relatório" com a opção de tentar de novo | Aberto. O contrato esperado está em `frontend/frontend/src/features/relatorio/tipos.ts` |
-| 2 | O painel de acompanhamento (RF21) não foi implementado | Sem a visão geral de candidatos, incluídos e visitas por estudo | Aberto |
-| 3 | A tela de solicitações (PR #83) depende da API do PR #84 | Se o #83 for mesclado antes do #84, a tela abre com erro ao carregar as solicitações | Aberto. Ordem de merge: #84 e depois #83 |
+| 2 | O endpoint do painel de acompanhamento (T-123) ainda não existe | As telas do painel (RF21, PR #88) ficam sem os dados de candidatos, incluídos e visitas por estudo | Aberto |
+| 3 | A tela de solicitações (PR #83) já está na `develop`, mas a API do PR #84 ainda não | Até o #84 entrar, a tela abre com erro ao carregar as solicitações | Aberto. Resolvido quando o PR #84 for mesclado |
 | 4 | Ao aprovar um reagendamento, a web sempre usa a data pedida pelo participante | A API aceita outra data e hora (`dataHora` em `POST /solicitacoes/{id}/aprovacao`), mas a tela não oferece esse campo | Aberto, melhoria para a próxima release |
 | 5 | Na suíte completa do frontend, os testes de `VisitasPrevistasPage` às vezes estouram o tempo | Falha intermitente só com todos os testes juntos; o arquivo passa sozinho | Aberto (registrado no PR #83) |
 | 6 | O relatório não é liberado para o administrador | O administrador não vê a aba nem a rota do relatório | Decisão: o documento de requisitos atribui o RF22 ao pesquisador e ao coordenador |

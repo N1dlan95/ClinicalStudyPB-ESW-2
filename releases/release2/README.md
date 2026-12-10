@@ -65,7 +65,7 @@ Pendências herdadas da Release 1:
 
 | Evidência | Onde encontrar |
 | --- | --- |
-| Relatório de testes e cobertura | a preencher (`relatorio-testes.md`); parcial de 22/11 na seção 4 |
+| Relatório de testes e cobertura | [`relatorio-testes.md`](relatorio-testes.md): medição de 10/12; parcial de 22/11 na seção 4 |
 | E2E web do acompanhamento (T-110) | Capturas `img/e2e-acompanhamento-*.png`; relatório e resultados Playwright no artefato `e2e-web-release2` do CI |
 | Capturas de tela do app | Seção 5 |
 | Protótipo de RF14 a RF16 (validado pela PO) | [`PrototiposTela/RF14-RF16/`](../../Docs/ClinicalStudyPB-Docs/PrototiposTela/RF14-RF16/) |

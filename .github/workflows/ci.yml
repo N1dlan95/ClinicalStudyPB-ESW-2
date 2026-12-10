@@ -113,8 +113,8 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
-      - name: Testes
-        run: npm test
+      - name: Testes com cobertura (Jest)
+        run: npm run test:coverage
 
   e2e:
     name: E2E web (Release 2)

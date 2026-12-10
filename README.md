@@ -294,17 +294,32 @@ A tela (T-127, PR #85) já está na `develop`, mas o endpoint `GET /estudos/{id}
 
 ## Como executar
 
-### Pré-requisito
+### Pré-requisitos
 
-- Docker Desktop instalado e em execução (no Windows, com o WSL 2 habilitado).
+| Para | Precisa de |
+| --- | --- |
+| Subir banco, API e web | Git e Docker Desktop em execução (no Windows, com o WSL 2 habilitado) |
+| Rodar o app mobile | Node.js 24 e o app Expo Go no celular, ou o Android Studio com um emulador |
+| Rodar os testes fora do Docker | Java 21 e Node.js 24 |
 
-### Subir o projeto
+### Baixar o projeto
+
+```bash
+git clone https://github.com/N1dlan95/ClinicalStudyPB-ESW-2.git
+cd ClinicalStudyPB-ESW-2
+```
+
+A Release 2 em desenvolvimento está na branch `develop` (`git switch develop`).
+
+### Subir banco, API e web
 
 Na raiz do repositório:
 
 ```bash
 docker compose up --build
 ```
+
+As portas 3000, 8080 e 5432 precisam estar livres. Se houver um PostgreSQL instalado no computador, pare o serviço dele antes, porque ele ocupa a porta 5432.
 
 Depois, acesse:
 
@@ -318,6 +333,37 @@ Depois, acesse:
 As migrações do Flyway rodam automaticamente na primeira inicialização. Para executar em segundo plano use `docker compose up --build -d`, e para parar use `docker compose down`.
 
 Os detalhes (logs, volumes, remoção dos dados e configuração de produção com `JWT_SECRET`) estão em [`DOCKER.md`](DOCKER.md).
+
+### Rodar o app mobile
+
+Com o projeto no ar pelo Docker Compose, em outro terminal:
+
+```bash
+cd mobile
+npm install
+```
+
+Depois, escolha onde abrir o app:
+
+| Onde | Comando (na pasta `mobile`) |
+| --- | --- |
+| Emulador Android | `npx expo start --android` |
+| Celular físico (Expo Go), PowerShell | `$env:EXPO_PUBLIC_API_URL="http://<IP do computador>:8080"; npx expo start --clear` |
+| Celular físico (Expo Go), macOS ou Linux | `EXPO_PUBLIC_API_URL=http://<IP do computador>:8080 npx expo start --clear` |
+
+No celular, use a mesma rede Wi-Fi do computador e leia o QR code do terminal. Entre com uma conta de participante da tabela abaixo. Os detalhes (simulador iOS, modo demonstração e problemas de conexão) estão no [README do app](mobile/README.md).
+
+### Rodar a web fora do Docker (desenvolvimento)
+
+Com o banco e a API no ar (`docker compose up -d database backend`):
+
+```bash
+cd frontend/frontend
+npm install
+npm run dev
+```
+
+A web abre em <http://localhost:5173> e repassa as chamadas `/api` para a porta 8080.
 
 ### Credenciais fictícias
 
@@ -354,20 +400,43 @@ Para voltar aos dados iniciais, recrie o banco com `docker compose down -v` e de
 
 ## Testes e cobertura
 
-Backend (na pasta `backend/clinicalstudypb-api`, com o banco no ar pelo Docker):
+Backend: os testes de integração usam o PostgreSQL. Suba só o banco, na raiz do repositório:
 
 ```bash
-./mvnw clean test      # roda os testes
-./mvnw verify          # roda os testes e gera o relatório de cobertura
+docker compose up -d database
 ```
 
-O relatório do JaCoCo fica em `backend/clinicalstudypb-api/target/site/jacoco/index.html`. A meta da release é **cobertura de pelo menos 80% das linhas de negócio do backend**.
+O banco do Docker usa a senha `clinical`, diferente do padrão da API fora do Docker. Por isso, defina a senha no mesmo terminal dos testes. No PowerShell:
+
+```powershell
+cd backend/clinicalstudypb-api
+$env:SPRING_DATASOURCE_PASSWORD="clinical"
+.\mvnw.cmd clean verify
+```
+
+No macOS ou Linux:
+
+```bash
+cd backend/clinicalstudypb-api
+SPRING_DATASOURCE_PASSWORD=clinical ./mvnw clean verify
+```
+
+O relatório do JaCoCo fica em `backend/clinicalstudypb-api/target/site/jacoco/index.html`. A meta da release é **cobertura de pelo menos 80% das linhas de negócio do backend**: o `verify` falha se algum pacote de negócio ficar abaixo disso. No GitHub Actions, o relatório de cada execução fica no artefato `relatorio-jacoco`. A medição parcial da Release 2 está no [README da Release 2](releases/release2/README.md#4-cobertura-do-backend-parcial-22112026).
 
 Frontend (na pasta `frontend/frontend`):
 
 ```bash
+npm install              # na primeira vez
 npm test                 # roda os testes
 npm run test:coverage    # roda os testes e gera a cobertura
+```
+
+App mobile (na pasta `mobile`):
+
+```bash
+npm install              # na primeira vez
+npm run typecheck
+npm test
 ```
 
 E2E (na pasta `e2e`, com o projeto no ar pelo Docker Compose). Detalhes no [README do E2E](e2e/README.md):

@@ -68,4 +68,7 @@ public interface VisitaRepository extends JpaRepository<Visita, Long> {
 			""")
 	List<Visita> buscarDaConta(@Param("usuarioId") Long usuarioId, @Param("status") Collection<StatusVisita> status);
 
+	// RF21 (T-123): visitas do estudo em cada status, para o painel
+	long countByParticipanteEstudoIdAndStatus(Long estudoId, StatusVisita status);
+
 }

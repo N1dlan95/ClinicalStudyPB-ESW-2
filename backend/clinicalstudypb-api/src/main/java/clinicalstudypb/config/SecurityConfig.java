@@ -72,6 +72,7 @@ public class SecurityConfig {
 				// RF07: mudança de estado, antes das regras genéricas de /estudos/**
 				.requestMatchers(HttpMethod.PATCH, "/estudos/*/estado").hasRole(PESQUISADOR)
 				// RF04: o pesquisador cadastra e edita estudos; pesquisador, coordenador e administrador consultam
+				// (a consulta inclui o painel do RF21, GET /estudos/{id}/painel)
 				.requestMatchers(HttpMethod.GET, "/estudos", "/estudos/**").hasAnyRole(PESQUISADOR, COORDENADOR, ADMINISTRADOR)
 				.requestMatchers(HttpMethod.POST, "/estudos").hasRole(PESQUISADOR)
 				.requestMatchers(HttpMethod.PUT, "/estudos/**").hasRole(PESQUISADOR)

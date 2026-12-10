@@ -2,7 +2,7 @@
 
 Stack A: **React Native + Expo** (SDK 58), **TypeScript**, navegação com **Expo Router**, testes com **Jest** (`jest-expo`) e **React Native Testing Library**.
 
-O app atende só o perfil **participante**: login (RF02, RF03), estudos em que ele foi incluído (RF17) e visitas (RF18).
+O app atende só o perfil **participante**: login (RF02, RF03), estudos em que ele foi incluído (RF17) e visitas (RF18), com confirmação de presença e pedido de reagendamento (RF19).
 
 ## Pré-requisitos
 
@@ -106,16 +106,50 @@ npm run typecheck
 
 O CI do GitHub Actions roda os dois a cada pull request (job **Mobile (testes)**).
 
+## Teste E2E (Maestro)
+
+O fluxo [`e2e/fluxo-participante.yaml`](e2e/fluxo-participante.yaml) faz o login do participante, abre as visitas, confirma presença e pede reagendamento, gravando vídeo e capturas.
+
+**Precisa de:** [Maestro](https://docs.maestro.dev) (usa Java 17 ou superior), o `adb` das Android Platform Tools e um emulador Android ou um celular com a depuração USB ligada, com o Expo Go instalado.
+
+1. Na raiz, suba o backend com o banco vazio, para as visitas de demonstração ficarem no futuro:
+
+```powershell
+docker compose down -v
+```
+
+```powershell
+docker compose up -d --build
+```
+
+2. Na pasta `mobile`, deixe o Expo rodando (no celular físico, defina antes `EXPO_PUBLIC_API_URL` com o IP do computador, como no passo 3 acima):
+
+```powershell
+npx expo start
+```
+
+3. Em outro terminal, na raiz, rode o fluxo de dentro da pasta de evidências, onde o vídeo e as capturas são salvos:
+
+```powershell
+New-Item -ItemType Directory -Force releases/release2/evidencias/e2e-mobile; Set-Location releases/release2/evidencias/e2e-mobile
+```
+
+```powershell
+maestro test ../../../../mobile/e2e/fluxo-participante.yaml | Tee-Object maestro.log
+```
+
+No celular físico, acrescente `-e EXPO_URL=exp://<IP do computador>:8081` ao comando do Maestro.
+
 ## Telas
 
 | Tela | Requisitos | O que faz | API |
 |---|---|---|---|
 | Login | RF02, RF03 | Valida e-mail e senha, mostra erros e bloqueia perfis que não são participante | `POST /api/auth/login` |
 | Estudos | RF17 | Estudos do participante, com responsável, situação da participação e próxima visita | `GET /api/participantes/me/estudos` |
-| Visitas | RF18 | Próximas visitas e histórico de comparecimento (realizada ou ausente) | `GET /api/participantes/me/visitas` |
+| Visitas | RF18, RF19 | Próximas visitas e histórico de comparecimento; confirmar presença e pedir reagendamento (data e motivo) | `GET /api/participantes/me/visitas` e `/solicitacoes`; `POST .../visitas/{id}/confirmacao` e `/reagendamento` |
 | Perfil | RF02 | Dados do participante e botão Sair | `POST /api/auth/logout` |
 
-**Desligado até a Sprint 4:** confirmar presença e pedir reagendamento (RF19) e o pedido de retirada pelo app (RF20). O código está no app, atrás das chaves de `src/config/funcionalidades.ts`; para ligar, troque o valor para `true` quando as rotas existirem na API.
+**Desligado:** o pedido de retirada pelo app (RF20). A tela ainda não pede o motivo que a API exige; a chave fica em `src/config/funcionalidades.ts`.
 
 ## Estrutura
 

@@ -1,6 +1,6 @@
 import { API_URL, USE_MOCK_API } from '../../config/env';
 import { SessaoExpiradaError, notificarSessaoExpirada } from '../auth/sessaoExpirada';
-import type { EstudoParticipante, Visita } from './types';
+import type { EstudoParticipante, PedidoReagendamento, Visita } from './types';
 
 /**
  * Serviço do participante (RF17 a RF20). Os dados vêm sempre do usuário do token.
@@ -8,9 +8,10 @@ import type { EstudoParticipante, Visita } from './types';
  * Contrato da API (openapi.yaml, tag "App do participante"):
  *   GET  /api/participantes/me/estudos   (RF17)
  *   GET  /api/participantes/me/visitas   (RF18)
- * Ainda sem rota no backend (Sprint 4), desligados em config/funcionalidades.ts:
  *   POST /api/participantes/me/visitas/{id}/confirmacao    (RF19)
  *   POST /api/participantes/me/visitas/{id}/reagendamento  (RF19)
+ *   GET  /api/participantes/me/solicitacoes                (pedidos ainda pendentes)
+ * Desligado em config/funcionalidades.ts (a tela ainda não pede o motivo que a API exige):
  *   POST /api/participantes/me/estudos/{id}/retirada       (RF20)
  * Com EXPO_PUBLIC_USE_MOCK=true, usa dados fictícios em memória.
  */
@@ -18,18 +19,23 @@ export interface ParticipanteService {
   listarEstudos(token: string): Promise<EstudoParticipante[]>;
   listarVisitas(token: string): Promise<Visita[]>;
   confirmarPresenca(token: string, visitaId: number): Promise<Visita>;
-  solicitarReagendamento(token: string, visitaId: number): Promise<Visita>;
+  solicitarReagendamento(token: string, visitaId: number, pedido: PedidoReagendamento): Promise<void>;
   solicitarRetirada(token: string, estudoId: number): Promise<EstudoParticipante>;
 }
 
 export class ServicoError extends Error {}
 
-async function requisicao<T>(token: string, metodo: 'GET' | 'POST', caminho: string): Promise<T> {
+async function requisicao<T>(token: string, metodo: 'GET' | 'POST', caminho: string, corpo?: object): Promise<T> {
   let resposta: Response;
   try {
     resposta = await fetch(`${API_URL}${caminho}`, {
       method: metodo,
-      headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+      headers: {
+        Accept: 'application/json',
+        Authorization: `Bearer ${token}`,
+        ...(corpo && { 'Content-Type': 'application/json' }),
+      },
+      ...(corpo && { body: JSON.stringify(corpo) }),
     });
   } catch {
     throw new ServicoError('Não foi possível conectar ao servidor. Verifique sua conexão.');
@@ -40,16 +46,47 @@ async function requisicao<T>(token: string, metodo: 'GET' | 'POST', caminho: str
     throw new SessaoExpiradaError();
   }
   if (!resposta.ok) {
-    throw new ServicoError('Não foi possível concluir a operação. Tente novamente.');
+    throw new ServicoError(await mensagemDeErro(resposta));
   }
   return (await resposta.json()) as T;
 }
 
+// Regra de negócio recusada: mostra o texto da API (o do campo, quando houver)
+async function mensagemDeErro(resposta: Response): Promise<string> {
+  const padrao = 'Não foi possível concluir a operação. Tente novamente.';
+  if (resposta.status !== 400 && resposta.status !== 409) return padrao;
+  try {
+    const erro = (await resposta.json()) as { mensagem?: string; detalhes?: { mensagem?: string }[] };
+    return erro.detalhes?.[0]?.mensagem ?? erro.mensagem ?? padrao;
+  } catch {
+    return padrao;
+  }
+}
+
+interface SolicitacaoApi {
+  tipo: string;
+  status: string;
+  visita: { id: number } | null;
+}
+
+// A visita não diz se há pedido de reagendamento: isso vem da lista de solicitações pendentes
+async function listarVisitasDaApi(token: string): Promise<Visita[]> {
+  // Em sequência: com o token vencido, o aviso de sessão expirada sai uma vez só
+  const visitas = await requisicao<Visita[]>(token, 'GET', '/api/participantes/me/visitas');
+  const solicitacoes = await requisicao<SolicitacaoApi[]>(token, 'GET', '/api/participantes/me/solicitacoes');
+  const pendentes = new Set(
+    solicitacoes.filter((s) => s.tipo === 'REAGENDAMENTO' && s.status === 'PENDENTE').map((s) => s.visita?.id),
+  );
+  return visitas.map((v) => ({ ...v, reagendamentoSolicitado: pendentes.has(v.id) }));
+}
+
 const servicoApi: ParticipanteService = {
   listarEstudos: (t) => requisicao(t, 'GET', '/api/participantes/me/estudos'),
-  listarVisitas: (t) => requisicao(t, 'GET', '/api/participantes/me/visitas'),
+  listarVisitas: listarVisitasDaApi,
   confirmarPresenca: (t, id) => requisicao(t, 'POST', `/api/participantes/me/visitas/${id}/confirmacao`),
-  solicitarReagendamento: (t, id) => requisicao(t, 'POST', `/api/participantes/me/visitas/${id}/reagendamento`),
+  solicitarReagendamento: async (t, id, pedido) => {
+    await requisicao(t, 'POST', `/api/participantes/me/visitas/${id}/reagendamento`, pedido);
+  },
   solicitarRetirada: (t, id) => requisicao(t, 'POST', `/api/participantes/me/estudos/${id}/retirada`),
 };
 
@@ -108,8 +145,10 @@ export function criarServicoMock(atrasoMs = 300): ParticipanteService {
   return {
     listarEstudos: async () => (await espera(), estudos.map((e) => ({ ...e }))),
     listarVisitas: async () => (await espera(), visitas.map((v) => ({ ...v }))),
-    confirmarPresenca: (_t, id) => atualizarVisita(id, { presencaConfirmada: true, reagendamentoSolicitado: false }),
-    solicitarReagendamento: (_t, id) => atualizarVisita(id, { reagendamentoSolicitado: true, presencaConfirmada: false }),
+    confirmarPresenca: (_t, id) => atualizarVisita(id, { presencaConfirmadaEm: diasDeHoje(0) }),
+    solicitarReagendamento: async (_t, id) => {
+      await atualizarVisita(id, { reagendamentoSolicitado: true });
+    },
     solicitarRetirada: async (_t, id) => {
       await espera();
       const e = estudos.find((x) => x.id === id);

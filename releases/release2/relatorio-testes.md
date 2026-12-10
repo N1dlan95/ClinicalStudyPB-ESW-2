@@ -45,5 +45,5 @@ O CI roda os três em todo pull request.
 ## Limites desta medição
 
 - Foi feita antes do PR #89 (endpoint do painel) entrar na `develop`. Repetir no fechamento da release.
-- As ações do RF19 e do RF20 no app são testadas com as chaves ligadas no teste; no app elas continuam desligadas.
+- As ações do RF20 no app são testadas com a chave ligada no teste; no app ela continua desligada.
 - O backend rodou com um PostgreSQL 19 local; o CI usa o PostgreSQL 17.

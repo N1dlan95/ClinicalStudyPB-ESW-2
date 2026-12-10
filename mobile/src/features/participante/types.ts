@@ -39,8 +39,14 @@ export interface Visita {
   dataHora: string; // ISO yyyy-mm-ddThh:mm:ss
   local: string | null;
   status: StatusVisita;
-  /** RF19 (Sprint 4): presença confirmada pelo participante. Ainda não vem da API. */
-  presencaConfirmada?: boolean;
-  /** RF19 (Sprint 4): participante pediu reagendamento. Ainda não vem da API. */
+  /** RF19: quando o participante confirmou a presença. */
+  presencaConfirmadaEm?: string | null;
+  /** RF19: há um pedido de reagendamento aguardando o coordenador (calculado pelo serviço). */
   reagendamentoSolicitado?: boolean;
+}
+
+/** Corpo de POST /api/participantes/me/visitas/{id}/reagendamento (RF19). */
+export interface PedidoReagendamento {
+  dataSugerida: string; // ISO yyyy-mm-dd
+  motivo: string;
 }

@@ -6,6 +6,16 @@ export function formatarData(iso: string): string {
   return `${dia}/${mes}/${ano}`;
 }
 
+/** "25/12/2026" vira "2026-12-25"; null quando não é uma data que existe. */
+export function dataDigitadaParaIso(texto: string): string | null {
+  const partes = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(texto.trim());
+  if (!partes) return null;
+  const [, dia, mes, ano] = partes;
+  const data = new Date(Date.UTC(Number(ano), Number(mes) - 1, Number(dia)));
+  const iso = `${ano}-${mes}-${dia}`;
+  return data.toISOString().slice(0, 10) === iso ? iso : null;
+}
+
 export function formatarDataHora(iso: string): string {
   return `${formatarData(iso)} · ${iso.slice(11, 16)}`;
 }

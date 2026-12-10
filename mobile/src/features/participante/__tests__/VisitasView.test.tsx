@@ -21,12 +21,12 @@ describe('<VisitasView />', () => {
     expect(screen.getAllByText('Estudo de Controle Glicêmico')).toHaveLength(4);
   });
 
-  it('não mostra as ações de confirmar presença nem de reagendar (RF19 na Sprint 4)', async () => {
+  it('mostra as ações do RF19 só nas visitas agendadas', async () => {
     await render(<VisitasView servico={criarServico()} token="jwt" />);
     await screen.findByText('Próximas visitas');
 
-    expect(screen.queryByRole('button', { name: 'Confirmar presença' })).not.toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: 'Solicitar reagendamento' })).not.toBeOnTheScreen();
+    expect(screen.getAllByRole('button', { name: 'Confirmar presença' })).toHaveLength(2);
+    expect(screen.getAllByRole('button', { name: 'Solicitar reagendamento' })).toHaveLength(2);
   });
 
   it('mostra o vazio de cada seção', async () => {

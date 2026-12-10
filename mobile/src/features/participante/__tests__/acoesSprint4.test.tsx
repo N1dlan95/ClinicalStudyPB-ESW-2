@@ -22,20 +22,44 @@ describe('RF19: ações na visita', () => {
 
   it('confirma a presença', async () => {
     const user = userEvent.setup();
-    await renderizar({ confirmarPresenca: jest.fn().mockResolvedValue({ ...agendada, presencaConfirmada: true }) });
+    await renderizar({ confirmarPresenca: jest.fn().mockResolvedValue({ ...agendada, presencaConfirmadaEm: '2026-12-10T10:00:00' }) });
 
     await user.press(await screen.findByRole('button', { name: 'Confirmar presença' }));
     expect(await screen.findByText('Presença confirmada')).toBeOnTheScreen();
   });
 
-  it('pede o reagendamento', async () => {
+  async function preencher(data: string, motivo: string) {
     const user = userEvent.setup();
-    await renderizar({
-      solicitarReagendamento: jest.fn().mockResolvedValue({ ...agendada, reagendamentoSolicitado: true }),
-    });
-
     await user.press(await screen.findByRole('button', { name: 'Solicitar reagendamento' }));
+    if (data) await user.type(screen.getByLabelText('Nova data'), data);
+    if (motivo) await user.type(screen.getByLabelText('Motivo do pedido'), motivo);
+    await user.press(screen.getByRole('button', { name: 'Enviar pedido' }));
+    return user;
+  }
+
+  it('pede o reagendamento com a data e o motivo', async () => {
+    const solicitar = jest.fn().mockResolvedValue(undefined);
+    await renderizar({ solicitarReagendamento: solicitar });
+
+    await preencher('20/01/2027', 'Viagem');
+
+    expect(solicitar).toHaveBeenCalledWith('jwt', agendada.id, { dataSugerida: '2027-01-20', motivo: 'Viagem' });
     expect(await screen.findByText(/Reagendamento solicitado/)).toBeOnTheScreen();
+  });
+
+  it.each([
+    ['31/02/2027', 'Viagem', 'Informe a data no formato DD/MM/AAAA.'],
+    ['20/01/2027', '', 'Informe o motivo do pedido.'],
+  ])('não envia com data "%s" e motivo "%s"', async (data, motivo, aviso) => {
+    const solicitar = jest.fn();
+    await renderizar({ solicitarReagendamento: solicitar });
+
+    const user = await preencher(data, motivo);
+
+    expect(screen.getByText(aviso)).toBeOnTheScreen();
+    expect(solicitar).not.toHaveBeenCalled();
+    await user.press(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(screen.queryByLabelText('Nova data')).not.toBeOnTheScreen();
   });
 
   it('mostra o erro quando a ação falha', async () => {

@@ -370,12 +370,11 @@ npm test                 # roda os testes
 npm run test:coverage    # roda os testes e gera a cobertura
 ```
 
-E2E (na pasta `e2e`, com o projeto no ar pelo Docker Compose). Detalhes no [README do E2E](e2e/README.md):
+E2E (na pasta `e2e`, com o Docker em execução). O comando sobe o ambiente e roda o teste. Detalhes no [README do E2E](e2e/README.md):
 
 ```bash
 npm install
-npx playwright install chromium
-npm test
+npm run local
 ```
 
 ### Resultado da Release 1

@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "playwright test",
+    "local": "node rodar-local.mjs",
     "test:headed": "playwright test --headed",
     "relatorio": "playwright show-report"
   },

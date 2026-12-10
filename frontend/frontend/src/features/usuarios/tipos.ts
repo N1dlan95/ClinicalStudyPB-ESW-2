@@ -3,8 +3,8 @@ import type { Perfil } from '../auth/tipos'
 // Texto que aparece embaixo de cada perfil no formulário (Figma 3107, com as permissões do backend)
 export const DESCRICAO_PERFIL: Record<Perfil, string> = {
   ADMINISTRADOR: 'Gerencia usuários, perfis e todos os estudos.',
-  COORDENADOR: 'Acompanha os estudos, sem alterar os dados.',
-  PESQUISADOR: 'Cria e edita estudos, inclui participantes e agenda visitas.',
+  COORDENADOR: 'Cadastra e avalia candidatos, inclui participantes, agenda visitas e decide solicitações.',
+  PESQUISADOR: 'Cria e edita estudos, critérios e visitas previstas; consulta o acompanhamento.',
   PARTICIPANTE: 'Acessa só o aplicativo móvel: estudos, visitas e perfil.',
 }
 

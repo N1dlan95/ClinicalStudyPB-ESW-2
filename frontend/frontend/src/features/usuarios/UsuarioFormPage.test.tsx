@@ -71,7 +71,7 @@ beforeEach(() => {
 
 function renderizar(endereco: string) {
   localStorage.setItem('clinicalstudypb.sessao', JSON.stringify(ADMIN_LOGADO))
-  const usuario = userEvent.setup()
+  const usuario = userEvent.setup({ delay: null })
   render(
     <AuthProvider>
       <MemoryRouter initialEntries={[endereco]}>
@@ -119,10 +119,14 @@ describe('UsuarioFormPage – cadastro', () => {
     renderizar('/usuarios/novo')
 
     expect(screen.getByRole('radio', { name: /Coordenador/ })).toHaveAccessibleName(
-      expect.stringContaining('Acompanha os estudos'),
+      expect.stringContaining('inclui participantes, agenda visitas'),
     )
     expect(screen.getByRole('radio', { name: /Pesquisador/ })).toHaveAccessibleName(
       expect.stringContaining('Cria e edita estudos'),
+    )
+    // T-139: a descrição antiga dizia que o pesquisador inclui participantes e agenda visitas (é o coordenador)
+    expect(screen.getByRole('radio', { name: /Pesquisador/ })).not.toHaveAccessibleName(
+      expect.stringContaining('agenda visitas'),
     )
   })
 

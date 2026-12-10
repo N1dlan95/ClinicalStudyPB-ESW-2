@@ -85,6 +85,7 @@ describe('CandidatosListaPage', () => {
     renderizar()
 
     expect(await screen.findByText(/Estudo fora de recrutamento/)).toBeInTheDocument()
+    expect(screen.getByText(/O estudo está na fase Planejamento\./)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: '+ Novo candidato' })).toBeDisabled()
   })
 

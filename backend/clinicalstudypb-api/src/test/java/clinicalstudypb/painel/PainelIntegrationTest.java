@@ -100,7 +100,11 @@ class PainelIntegrationTest {
 		Long prevista = jdbc.queryForObject("""
 				insert into visita_prevista (estudo_id, ordem, nome, dia_previsto, janela_dias)
 				values (?, 1, 'Triagem', 0, 30) returning id""", Long.class, estudoId);
-		inserirVisita(incluido, prevista, "REALIZADA");
+		// Outra visita prevista: o banco só aceita um agendamento ativo de cada uma por participante
+		Long retorno = jdbc.queryForObject("""
+				insert into visita_prevista (estudo_id, ordem, nome, dia_previsto, janela_dias)
+				values (?, 2, 'Retorno', 0, 30) returning id""", Long.class, estudoId);
+		inserirVisita(incluido, retorno, "REALIZADA");
 		Long agendada = inserirVisita(incluido, prevista, "AGENDADA");
 		jdbc.update("""
 				insert into solicitacao (candidato_id, visita_id, tipo, status, motivo, data_sugerida)

@@ -16,7 +16,7 @@ Depois, acesse:
 
 - Frontend: <http://localhost:3000>
 - API: <http://localhost:8080/api>
-- PostgreSQL: `localhost:5432`, banco `clinicalstudy`, usuário `clinical`, senha `clinical`
+- PostgreSQL: `localhost:5432`, banco `clinicalstudy`, usuário `clinical`, senha `clinical_dev`. Se o banco já existia com a senha antiga, recrie com `docker compose down -v`
 
 O banco usa o volume `postgres-data`, e as migrações do Flyway são executadas
 automaticamente pela API na primeira inicialização.

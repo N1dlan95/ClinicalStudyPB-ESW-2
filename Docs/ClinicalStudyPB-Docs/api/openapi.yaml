@@ -1681,6 +1681,28 @@ paths:
         "404":
           $ref: "#/components/responses/NaoEncontrado"
 
+  /estudos/{id}/relatorio:
+    parameters:
+      - $ref: "#/components/parameters/IdPath"
+    get:
+      tags: [Relatório]
+      summary: Relatório de recrutamento e acompanhamento (RF22)
+      description: |
+        Perfis permitidos: PESQUISADOR, COORDENADOR, ADMINISTRADOR. Somente leitura.
+        O CSV é montado pela tela web a partir deste JSON.
+      responses:
+        "200":
+          description: Relatório do estudo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Relatorio"
+        "401":
+          $ref: "#/components/responses/NaoAutenticado"
+        "403":
+          $ref: "#/components/responses/SemPermissao"
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
   /estudos/{id}/painel:
     parameters:
       - $ref: "#/components/parameters/IdPath"
@@ -1894,6 +1916,70 @@ components:
             $ref: "#/components/schemas/Erro"
 
   schemas:
+    Relatorio:
+      type: object
+      properties:
+        estudo:
+          type: object
+          properties:
+            id:
+              type: integer
+              format: int64
+            titulo:
+              type: string
+            estado:
+              type: string
+              enum: [PLANEJAMENTO, RECRUTAMENTO, EXECUCAO, ENCERRADO]
+            limiteParticipantes:
+              type: integer
+        geradoEm:
+          type: string
+          format: date-time
+        recrutamento:
+          type: object
+          properties:
+            cadastrados:
+              type: integer
+              description: Todos os candidatos do estudo, em qualquer status
+            elegiveis:
+              type: integer
+            inelegiveis:
+              type: integer
+            incluidos:
+              type: integer
+            retirados:
+              type: integer
+        visitas:
+          type: object
+          properties:
+            agendadas:
+              type: integer
+            realizadas:
+              type: integer
+            ausentes:
+              type: integer
+            canceladas:
+              type: integer
+        taxaComparecimento:
+          type: number
+          nullable: true
+          description: realizadas / (realizadas + ausentes), de 0 a 1
+        retiradas:
+          type: array
+          description: Da mais recente para a mais antiga
+          items:
+            type: object
+            properties:
+              candidatoId:
+                type: integer
+                format: int64
+              nome:
+                type: string
+              registradaEm:
+                type: string
+                format: date-time
+              motivo:
+                type: string
     Painel:
       type: object
       properties:

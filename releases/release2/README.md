@@ -11,7 +11,7 @@ Documentação da segunda release do ClinicalStudyPB, que reúne as Sprints 3 e 
 
 ## 1. Requisitos da release: situação final
 
-Situação em 10/12/2026, conferida na `develop` e nos PRs abertos. Se algum PR for mesclado antes da tag `release2` (T-141), atualizar a linha do requisito correspondente.
+Situação em 11/12/2026, conferida na `develop` e nos PRs abertos. Se algum PR for mesclado antes da tag `release2` (T-141), atualizar a linha do requisito correspondente.
 
 | RF | Requisito | Sprint | Concluído | Parcial | Não implementado | Justificativa |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -21,11 +21,11 @@ Situação em 10/12/2026, conferida na `develop` e nos PRs abertos. Se algum PR 
 | RF15 | Histórico de visitas e resultados | 3 | ☒ | ☐ | ☐ | Página do participante com a linha do tempo das visitas e dos resultados |
 | RF16 | Retirada do participante | 3 | ☒ | ☐ | ☐ | Motivo obrigatório; cancela as visitas agendadas e libera a vaga |
 | RF17 | App: estudos do participante | 3 | ☒ | ☐ | ☐ | Tela Estudos com a API real, inclusive a participação retirada |
-| RF18 | App: visitas do participante | 3 | ☒ | ☐ | ☐ | Tela Visitas com próximas visitas e histórico; RF19 e RF20 ocultos |
-| RF19 | App: confirmar presença ou pedir reagendamento | 4 | ☐ | ☒ | ☐ | Tela do coordenador (PR #83) e API de confirmação, pedido de reagendamento e decisão do coordenador (PR #84) já mescladas na `develop`. Telas do app sem PR no GitHub |
-| RF20 | App: pedir retirada voluntária | 4 | ☐ | ☒ | ☐ | Tela do coordenador (PR #83) e API do pedido e da decisão (PR #84) já mescladas na `develop`. A aprovação reaproveita a retirada do RF16 (cancela as visitas e libera a vaga). Tela do app sem PR no GitHub |
-| RF21 | Painel com candidatos, incluídos e visitas | 4 | ☐ | ☒ | ☐ | Telas web do painel (T-124 e T-125) no PR #88. Falta o endpoint (T-123) |
-| RF22 | Relatório de recrutamento e acompanhamento | 4 | ☐ | ☒ | ☐ | Tela web com impressão e CSV (PR #85) e testes de componente (PR #86) já mesclados na `develop`. Falta o endpoint `GET /estudos/{id}/relatorio` (T-126) |
+| RF18 | App: visitas do participante | 3 | ☒ | ☐ | ☐ | Tela Visitas com próximas visitas e histórico |
+| RF19 | App: confirmar presença ou pedir reagendamento | 4 | ☒ | ☐ | ☐ | API e decisão do coordenador (PRs #83 e #84); telas do app ligadas à API (PR #95) |
+| RF20 | App: pedir retirada voluntária | 4 | ☐ | ☒ | ☐ | API e decisão do coordenador prontas (PRs #83 e #84). A tela do app está desligada porque não envia o motivo |
+| RF21 | Painel com candidatos, incluídos e visitas | 4 | ☒ | ☐ | ☐ | Endpoint (PR #89) e telas web (PR #88) |
+| RF22 | Relatório de recrutamento e acompanhamento | 4 | ☒ | ☐ | ☐ | Tela web com impressão e CSV (PRs #85 e #86) e endpoint (PR #96) |
 
 O login do app com a API real (RF02 e RF03 no app) também foi entregue na Sprint 3.
 
@@ -34,16 +34,16 @@ O login do app com a API real (RF02 e RF03 no app) também foi entregue na Sprin
 | Situação | Quantidade | Requisitos |
 | --- | --- | --- |
 | Previstos | 11 | RF12 a RF22 |
-| Concluídos | 7 | RF12 a RF18 (Sprint 3) |
-| Parciais | 4 | RF19 a RF22 |
+| Concluídos | 10 | RF12 a RF19, RF21 e RF22 |
+| Parciais | 1 | RF20 |
 | Não implementados | 0 | — |
 
 ### Problemas conhecidos
 
 | # | Problema | Impacto | Situação |
 | --- | --- | --- | --- |
-| 1 | O endpoint do relatório (T-126) ainda não existe | A tela do relatório (RF22) mostra "Não foi possível carregar o relatório" com a opção de tentar de novo | Aberto. O contrato esperado está em `frontend/frontend/src/features/relatorio/tipos.ts` |
-| 2 | O endpoint do painel de acompanhamento (T-123) ainda não existe | As telas do painel (RF21, PR #88) ficam sem os dados de candidatos, incluídos e visitas por estudo | Aberto |
+| 1 | O endpoint do relatório (T-126) não existia | A tela do relatório (RF22) não carregava | Resolvido no PR #96 |
+| 2 | O endpoint do painel (T-123) não existia | As telas do painel (RF21) ficavam sem dados | Resolvido no PR #89 |
 | 3 | A tela de solicitações (PR #83) entrou na `develop` antes da API do PR #84 | Enquanto o #84 não entrou, a tela abria com erro ao carregar as solicitações | Resolvido com o merge do PR #84 |
 | 4 | Ao aprovar um reagendamento, a web sempre usa a data pedida pelo participante | A API aceita outra data e hora (`dataHora` em `POST /solicitacoes/{id}/aprovacao`), mas a tela não oferece esse campo | Aberto, melhoria para a próxima release |
 | 5 | Na suíte completa do frontend, os testes de `VisitasPrevistasPage` às vezes estouram o tempo | Falha intermitente só com todos os testes juntos; o arquivo passa sozinho | Aberto (registrado no PR #83) |
@@ -55,7 +55,7 @@ O login do app com a API real (RF02 e RF03 no app) também foi entregue na Sprin
 | Sprint | Período | Objetivo | Documento |
 | --- | --- | --- | --- |
 | 3 | 10/11 a 23/11 | RF12 a RF16 (agendamento, status, resultados, histórico e retirada), login do app e RF17 e RF18 no app | [sprint-3.md](sprints/sprint-3.md) |
-| 4 | 24/11 a 07/12 | RF19 a RF22 (confirmação, reagendamento e retirada pelo app, painel e relatório), integração completa e testes integrados | a criar em `sprints/sprint-4.md` |
+| 4 | 24/11 a 07/12 | RF19 a RF22 (confirmação, reagendamento e retirada pelo app, painel e relatório), integração completa e testes integrados | [sprint-4.md](sprints/sprint-4.md) |
 
 Pendências herdadas da Release 1:
 
@@ -131,7 +131,7 @@ Capturas do app rodando no modo web do Expo, em tela de celular (390 × 844), co
 | Paula: próximas visitas e histórico de comparecimento | ![Próximas visitas e histórico](img/app-visitas-01-proximas-e-historico.png) |
 | Lucas: ausência registrada no histórico | ![Histórico com ausência](img/app-visitas-02-historico-com-ausencia.png) |
 
-Confirmar presença e pedir reagendamento (RF19) e o pedido de retirada pelo app (RF20) não aparecem, porque ficaram para a Sprint 4.
+Confirmar presença e pedir reagendamento (RF19) foram ligados na Sprint 4; o pedido de retirada pelo app (RF20) continua desligado.
 
 ### Painel web
 
@@ -150,3 +150,17 @@ O planejamento, as tasks, a review, o burndown, a contribuição de cada integra
 - **Principal melhoria:** os merges se concentraram entre 22/11 e 24/11, depois dos marcos de 13/11 a 17/11. Na Sprint 4, cada marco precisa de um PR mesclado no dia previsto, e o Remaining Work só é zerado depois do merge.
 
 ![Burndown da Sprint 3](img/burndown_sprint3.png)
+
+### Sprint 4 (24/11 a 07/12)
+
+O planejamento, as tasks, a review, o burndown e a contribuição de cada integrante estão em [`sprints/sprint-4.md`](sprints/sprint-4.md). Resumo:
+
+- **Objetivo:** RF19 a RF22 (confirmação, reagendamento e retirada pelo app, painel e relatório), integração completa e testes integrados, fechando a Release 2.
+- **Equipe:** rotação de papéis: Arthur (Gerente), Adrielly (Backend), Jasmine (Web 1), Mirelle (Web 2), Nidlan Hendell (Mobile) e Maria Eduarda (QA). Total: 161h planejadas em 10 dias úteis.
+- **Entregue:** 31 das 38 tasks; RF19, RF21 e RF22 completos e RF20 parcial.
+- **Pendências:** retirada e acompanhamento de solicitações no app, execução do E2E mobile e da regressão, roteiro da demonstração e tag `release2`.
+- **Burndown:** o gráfico chega a 0h em 10/12, apesar das pendências acima.
+- **Principal melhoria:** reduzir a concentração de merges nos últimos dias e limpar as variáveis `SPRING_*` antes de rodar os testes.
+
+![Burndown da Sprint 4](img/burndown_sprint4.png)
+

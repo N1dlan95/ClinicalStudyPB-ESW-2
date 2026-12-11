@@ -16,8 +16,6 @@
 .usuario-celula { display: flex; align-items: center; gap: 10px; }
 .tabela__suave { color: var(--texto-suave); }
 
-.selo--ativo { background: #e3f4e6; color: #2e7d32; }
-.selo--inativo { background: #ececec; color: #555; }
 
 /* ---------- Formulário ---------- */
 .pagina__meta { margin: -8px 0 16px; color: var(--texto-suave); font-size: 11px; }
@@ -30,18 +28,18 @@
   gap: 10px;
   padding: 12px 14px;
   border: 1px solid var(--borda);
-  border-radius: 8px;
+  border-radius: 6px;
   background: #fff;
   cursor: pointer;
 }
-.perfil-opcao:hover { border-color: var(--vinho); }
-.perfil-opcao--selecionado { border: 2px solid var(--vinho); padding: 11px 13px; background: var(--rosa-claro); }
-.perfil-opcao input { margin: 2px 0 0; accent-color: var(--vinho); }
+.perfil-opcao:hover { border-color: var(--primaria); }
+.perfil-opcao--selecionado { border: 2px solid var(--primaria); padding: 11px 13px; background: var(--primaria-suave); }
+.perfil-opcao input { margin: 2px 0 0; accent-color: var(--primaria); }
 .perfil-opcao strong { display: block; font-size: 12px; }
 .perfil-opcao small { display: block; margin-top: 2px; color: var(--texto-suave); font-size: 11px; }
 
 .caixa-marcar { display: flex; align-items: center; gap: 8px; font-size: 12px; cursor: pointer; }
-.caixa-marcar input { margin: 0; accent-color: var(--vinho); }
+.caixa-marcar input { margin: 0; accent-color: var(--primaria); }
 .formulario__rodape--direita { justify-content: flex-end; }
 .caixas { display: flex; flex-direction: column; gap: 10px; }
 .perfis__erro { display: block; margin-top: 6px; }

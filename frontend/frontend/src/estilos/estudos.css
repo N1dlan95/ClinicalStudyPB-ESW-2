@@ -10,7 +10,7 @@
   background: #fff;
   border-bottom: 1px solid var(--borda);
   color: var(--texto-suave);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.04em;
   text-align: left;
@@ -18,7 +18,7 @@
 }
 .tabela td { padding: 12px 14px; border-bottom: 1px solid var(--borda); vertical-align: middle; }
 .tabela tr:last-child td { border-bottom: 0; }
-.tabela td small { display: block; color: var(--texto-suave); font-size: 10px; }
+.tabela td small { display: block; color: var(--texto-suave); font-size: 11px; }
 .tabela__acao { text-align: right; }
 .tabela__vazia { color: var(--texto-suave); text-align: center; }
 .contagem { margin-top: 10px; color: var(--texto-suave); font-size: 11px; }
@@ -26,16 +26,11 @@
 .ocupacao__texto { font-size: 11px; }
 .ocupacao__texto--lotado { color: #9a3b00; font-weight: 600; }
 .ocupacao__linha { display: flex; justify-content: space-between; font-size: 12px; }
-.barra { height: 5px; margin-top: 4px; border-radius: 3px; background: var(--rosa-claro); overflow: hidden; }
-.barra__preenchida { height: 100%; background: var(--vinho); }
+.barra { height: 5px; margin-top: 4px; border-radius: 3px; background: var(--primaria-suave); overflow: hidden; }
+.barra__preenchida { height: 100%; background: var(--primaria); }
 .barra__preenchida--lotado { background: #a33a00; }
 
-.selo { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 10px; font-weight: 600; }
 /* Estados do estudo (EstadoEstudo do openapi.yaml) */
-.selo--planejamento { background: var(--rosa-claro); color: var(--vinho); }
-.selo--recrutamento { background: #e4eefb; color: #1f4f8f; }
-.selo--execucao { background: #e3f4e6; color: #2e7d32; }
-.selo--encerrado { background: #ececec; color: #555; }
 .tabela__resumo { max-width: 340px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .formulario__campos { margin: 0; padding: 0; border: 0; min-width: 0; }
 .aviso--info { background: #f3f6fa; border: 1px solid #d6e0ec; color: #34495e; }
@@ -43,7 +38,7 @@
 /* ---------- Formulário ---------- */
 .indicadores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
 .indicador { padding: 10px 14px; }
-.indicador small { display: block; color: var(--texto-suave); font-size: 10px; }
+.indicador small { display: block; color: var(--texto-suave); font-size: 11px; }
 .indicador strong { font-size: 18px; }
 .formulario section { padding: 18px 20px; border-bottom: 1px solid var(--borda); }
 .formulario h2 { margin: 0 0 12px; font-size: 14px; }
@@ -63,16 +58,16 @@
   width: 100%;
   padding: 9px 10px;
   border: 1px solid var(--borda);
-  border-radius: 8px;
+  border-radius: 6px;
   background: #fff;
   color: var(--texto);
   font: inherit;
   font-size: 12px;
 }
-.pn-campo__entrada:focus { outline: 2px solid var(--rosa-claro); border-color: var(--vinho); }
+.pn-campo__entrada:focus { outline: 2px solid var(--primaria-suave); border-color: var(--primaria); }
 .pn-campo__entrada--erro { border-color: var(--erro); background: #fffafa; }
-.pn-campo__erro { color: var(--erro); font-size: 10px; }
-.pn-campo__dica { color: var(--texto-suave); font-size: 10px; }
+.pn-campo__erro { color: var(--erro); font-size: 11px; }
+.pn-campo__dica { color: var(--texto-suave); font-size: 11px; }
 textarea.pn-campo__entrada { resize: vertical; }
 
 /* ---------- Navegação entre seções do estudo ---------- */
@@ -87,24 +82,22 @@ textarea.pn-campo__entrada { resize: vertical; }
 .abas-estudo__item {
   padding: 6px 12px;
   border: 1px solid var(--borda);
-  border-radius: 8px;
+  border-radius: 6px;
   background: #fff;
   color: var(--texto);
   font-size: 12px;
   font-weight: 500;
   text-decoration: none;
 }
-.abas-estudo__item:hover { border-color: var(--vinho); color: var(--vinho); }
+.abas-estudo__item:hover { border-color: var(--primaria); color: var(--primaria); }
 .abas-estudo__item--ativo {
-  border-color: var(--vinho);
-  background: var(--rosa-claro);
-  color: var(--vinho);
+  border-color: var(--primaria);
+  background: var(--primaria-suave);
+  color: var(--primaria);
   font-weight: 600;
 }
 
 /* ---------- Critérios de elegibilidade (RF05) ---------- */
-.selo--inclusao { background: #e3f4e6; color: #2e7d32; }
-.selo--exclusao { background: var(--erro-fundo); color: var(--erro); }
 .grade-criterios {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
@@ -128,8 +121,6 @@ textarea.pn-campo__entrada { resize: vertical; }
 .botao--perigo:hover { background: var(--erro-fundo); }
 
 /* ---------- Visitas previstas e atividades (RF06) ---------- */
-.selo--dia { background: var(--rosa-claro); color: var(--vinho); }
-.selo--janela { background: #f3f6fa; color: #34495e; }
 .lista-visitas { display: flex; flex-direction: column; gap: 14px; margin-top: 16px; }
 .cartao-visita { overflow: hidden; }
 .cartao-visita__cabecalho {
@@ -138,7 +129,7 @@ textarea.pn-campo__entrada { resize: vertical; }
   align-items: flex-start;
   gap: 12px;
   padding: 14px 18px;
-  background: #fcf8fa;
+  background: #f8fafa;
   border-bottom: 1px solid var(--borda);
 }
 .cartao-visita__titulo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -166,7 +157,7 @@ textarea.pn-campo__entrada { resize: vertical; }
 .previa-data {
   margin: 10px 0 0;
   padding: 8px 12px;
-  border-radius: 8px;
+  border-radius: 6px;
   background: #f3f6fa;
   color: #34495e;
   font-size: 12px;
@@ -183,17 +174,17 @@ textarea.pn-campo__entrada { resize: vertical; }
 .fluxo-estados__passo {
   padding: 12px 14px;
   border: 1px solid var(--borda);
-  border-radius: 10px;
+  border-radius: 6px;
   background: #fff;
   color: var(--texto-suave);
 }
-.fluxo-estados__passo small { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; }
+.fluxo-estados__passo small { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
 .fluxo-estados__passo strong { display: block; margin-top: 2px; font-size: 13px; }
-.fluxo-estados__passo--concluido { background: #f9f5f7; color: var(--texto); }
+.fluxo-estados__passo--concluido { background: #f3f5f6; color: var(--texto); }
 .fluxo-estados__passo--ativo {
-  border-color: var(--vinho);
-  background: var(--rosa-claro);
-  color: var(--vinho);
+  border-color: var(--primaria);
+  background: var(--primaria-suave);
+  color: var(--primaria);
 }
 @media (max-width: 720px) {
   .fluxo-estados { grid-template-columns: 1fr 1fr; }

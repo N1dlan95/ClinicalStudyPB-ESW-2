@@ -8,7 +8,7 @@ release: 2
 inicio: 2026-11-24
 fim: 2026-12-07
 lider-da-sprint: Arthur
-status: concluído
+status: em fechamento
 ---
 
 # Sprint 4 — ClinicalStudyPB
@@ -87,7 +87,7 @@ status: concluído
 ### Issue 02 — Solicitar retirada voluntária (RF20)
 
 - [x] **T-115** Backend: solicitar retirada voluntária · Adrielly · 3h
-- [x] **T-116** Mobile: solicitar retirada voluntária · Nidlan · 4h
+- [ ] **T-116** Mobile: solicitar retirada voluntária · Nidlan · 4h (parcial: a tela existe, mas está desligada porque não envia o motivo exigido pela API)
 
 ### Issue 03 — Solicitações dos participantes: decisão do coordenador
 
@@ -95,8 +95,8 @@ status: concluído
 - [x] **T-118** Backend: testes de integração das solicitações · Adrielly · 4h
 - [x] **T-119** Web: tela de solicitações do coordenador · Mirelle · 8h
 - [x] **T-120** Web: testes de componente da tela de solicitações · Mirelle · 4h
-- [x] **T-121** Mobile: acompanhar solicitações e decisões · Nidlan · 4h
-- [x] **T-122** Mobile: testes de componente de retirada e solicitações · Nidlan · 3h
+- [ ] **T-121** Mobile: acompanhar solicitações e decisões · Nidlan · 4h (não entregue)
+- [ ] **T-122** Mobile: testes de componente de retirada e solicitações · Nidlan · 3h (parcial: só a retirada)
 
 ### Issue 04 — Painel de acompanhamento (RF21)
 
@@ -115,15 +115,15 @@ status: concluído
 - [x] **T-109** Líder: contrato OpenAPI das solicitações, painel e relatório · Arthur · 4h
 - [x] **T-129** Líder: ambiente integrado (CORS, variáveis e URLs) · Arthur · 4h
 - [x] **T-130** Mobile: trocar o mock pela API real e validar no dispositivo · Nidlan · 4h
-- [x] **T-131** Líder: teste manual integral e roteiro da demonstração · Arthur · 3h
+- [ ] **T-131** Líder: teste manual integral e roteiro da demonstração · Arthur · 3h (sem registro no repositório)
 
 ### Issue 07 — Qualidade: testes, regressão e cobertura
 
 - [x] **T-132** QA: fluxo E2E automatizado no web · Maria Eduarda · 6h
-- [x] **T-133** QA: fluxo E2E automatizado no mobile · Maria Eduarda · 6h
+- [ ] **T-133** QA: fluxo E2E automatizado no mobile · Maria Eduarda · 6h (parcial: script Maestro escrito, falta executar e salvar a evidência)
 - [x] **T-134** DevOps: CI com todos os níveis de teste e relatório de cobertura · Maria Eduarda · 4h
 - [x] **T-135** QA: conferir cobertura de 80% e fechar lacunas · Maria Eduarda · 3h
-- [x] **T-136** QA: regressão de RF01 a RF22 (checklist e execução) · Maria Eduarda · 5h
+- [ ] **T-136** QA: regressão de RF01 a RF22 (checklist e execução) · Maria Eduarda · 5h (parcial: checklist escrito, falta executar)
 - [x] **T-137** Web: testes de componente das telas de resultados, histórico e retirada · Jasmine · 6h
 - [x] **T-138** Líder: revisão de código dos PRs da sprint · Arthur · 3h
 - [x] **T-139** Web: correções de integração e acabamento das telas · Jasmine · 5h
@@ -131,7 +131,7 @@ status: concluído
 ### Issue 08 — Documentação e acompanhamento da sprint
 
 - [x] **T-140** Líder: gestão da sprint e seção "Processo de desenvolvimento" · Arthur · 4h
-- [x] **T-141** Líder: tag release2 e GitHub Release · Arthur · 1h
+- [ ] **T-141** Líder: tag release2 e GitHub Release · Arthur · 1h (pendente)
 - [x] **T-142** Backend: diagramas e documentação da API (Swagger) · Adrielly · 3h
 - [x] **T-143** Web: README com funcionalidades web e capturas · Jasmine · 5h
 - [x] **T-144** Web: README da release (requisitos previstos x concluídos) · Mirelle · 4h
@@ -201,19 +201,23 @@ graph LR
 
 #### O que foi entregue
 
-- **RF19 no backend e no app:** endpoints `POST /me/visitas/{id}/confirmacao` e `POST /me/visitas/{id}/reagendamento`, com regras de status, pertencimento ao participante e não duplicação de pedido pendente. Telas mobile de confirmar presença e reagendar, com mock e API real.
-- **RF20 no backend e no app:** endpoint `POST /me/estudos/{estudoId}/retirada` e tela de retirada voluntária no app, com motivo obrigatório.
-- **Decisão do coordenador:** endpoints `GET /estudos/{id}/solicitacoes`, `POST /solicitacoes/{id}/aprovar` e `POST /solicitacoes/{id}/recusar` (com justificativa). Tela web de solicitações com filtros e diálogos de decisão; tela mobile "Minhas solicitações".
+- **RF19 no backend e no app:** endpoints `POST /me/visitas/{id}/confirmacao` e `POST /me/visitas/{id}/reagendamento`, com regras de status, pertencimento ao participante e não duplicação de pedido pendente. Telas mobile de confirmar presença e reagendar, ligadas à API (PR #95).
+- **RF20 no backend:** endpoint `POST /me/estudos/{estudoId}/retirada`. No app a tela existe, mas continua desligada.
+- **Decisão do coordenador:** endpoints `GET /estudos/{id}/solicitacoes`, `POST /solicitacoes/{id}/aprovar` e `POST /solicitacoes/{id}/recusar` (com justificativa). Tela web de solicitações com filtros e diálogos de decisão.
 - **RF21 (painel):** `GET /estudos/{id}/painel` com contagens por status, vagas ocupadas × limite, visitas e solicitações pendentes; tela web de painel por perfil.
 - **RF22 (relatório):** `GET /estudos/{id}/relatorio` com funil de recrutamento e acompanhamento; tela web com download CSV.
-- **Integração completa:** contrato OpenAPI aprovado em 26/11; ambiente alinhado (CORS, `.env`, senha do banco); mobile consumindo API real nos fluxos principais.
-- **Qualidade:** E2E web e mobile com evidência, CI com backend+web+mobile, cobertura de 80% do código de negócio, regressão RF01–RF22 com checklist completo.
-- **Documentação:** README da Release 2 atualizado, README principal com funcionalidades por requisito, capturas por perfil, processo de desenvolvimento com burndown das Sprints 3 e 4.
+- **Integração:** contrato OpenAPI; ambiente alinhado (CORS, `.env`, senha do banco); app consumindo a API real, exceto na retirada.
+- **Qualidade:** E2E web com evidência, CI com backend, web e mobile, cobertura mínima de 80% e checklist de regressão RF01–RF22 (ainda não executado).
+- **Documentação:** README da Release 2, README principal com instalação e testes, capturas web e processo de desenvolvimento com burndown das Sprints 3 e 4.
 
 #### O que falta
 
 - **Bug #1 (herdado da Sprint 3):** resolvido na Sprint 4 (PR #82 — API responde 409).
-- **Pendências menores:** nenhuma conhecida ao final da sprint.
+- **RF20 no app:** pedir o motivo na tela e ligar a retirada (T-116).
+- **Minhas solicitações:** tela do app ainda não existe (T-121 e parte da T-122).
+- **E2E mobile:** executar o fluxo Maestro e salvar vídeo ou log (T-133).
+- **Regressão:** executar o checklist RF01–RF22 e registrar os defeitos (T-136).
+- **Fechamento:** registrar o teste manual e o roteiro da demonstração (T-131) e criar a tag `release2` (T-141).
 
 #### O que melhorar
 
@@ -238,29 +242,29 @@ graph LR
 ![Burndown da Sprint 4](img/burndown_sprint4.png)
 
 - **Planejado:** 161h (24/11 a 07/12).
-- **Realizado:** a linha de trabalho restante chegou a 0 em 10/12, após a queima final dos ajustes de documentação e regressão.
+- **Realizado:** o gráfico chega a 0h em 10/12, mas ainda há tasks parciais ou pendentes (ver "O que falta").
 - **Análise:** o gráfico mostra que o trabalho real (linha azul) ficou acima da linha ideal (cinza) durante quase toda a sprint. Houve uma queima acentuada entre 27/11 e 30/11 (entrega do backend/mobile inicial), estabilização entre 01/12 e 04/12 (fase de integração) e a queima final entre 07/12 e 10/12. O desvio da linha ideal reflete o tempo gasto na resolução de conflitos de ambiente (Docker/PostgreSQL) e na integração final de web + mobile + backend.
 
 ### Contribuição por integrante
 
 | # | Papel | Responsável | Contribuição na sprint |
 | --- | --- | --- | --- |
-| 1 | Líder técnico / Gerente | Arthur | Planejamento da sprint, contrato OpenAPI (T-109), endpoint do painel (T-123) e do relatório (T-126), ambiente integrado com CORS/variáveis/senha (T-129), teste manual integral e roteiro de demonstração (T-131), revisão de código dos PRs (T-138), gestão da sprint e seção "Processo de desenvolvimento" (T-140), tag release2 e GitHub Release (T-141). Diagnóstico e correção do conflito Docker × PostgreSQL nativo. |
+| 1 | Líder técnico / Gerente | Arthur | Planejamento da sprint, contrato OpenAPI (T-109), endpoint do relatório (T-126), ambiente integrado com CORS, variáveis e senha (T-129), revisão de código dos PRs (T-138), gestão da sprint e seção "Processo de desenvolvimento" (T-140). Diagnóstico do conflito entre Docker e PostgreSQL nativo. |
 | 2 | Desenvolvedor Backend | Adrielly | Migração V11 e modelo de solicitações (T-110), endpoints de confirmação e reagendamento (T-111), retirada voluntária (T-115), listagem e decisão de solicitações com aprovação aplicando o efeito certo (T-117), testes de integração (T-118) e diagramas/documentação da API (T-142). |
 | 3 | Desenvolvedor Web 1 | Jasmine | Painel web por perfil (T-124) e testes de componente do painel (T-125). Completou os testes de componente das telas de resultados, histórico e retirada que ficaram pendentes na Sprint 3 (T-137). Correções de integração e acabamento (T-139) e README web com capturas por requisito (T-143). |
-| 4 | Desenvolvedor Web 2 | Mirelle | Tela de solicitações do coordenador com filtros, aprovação e recusa com justificativa (T-119) e testes de componente (T-120). Tela do relatório por estudo com impressão e download CSV (T-127) e testes de componente do relatório (T-128). README da Release 2 com requisitos previstos × concluídos (T-144). |
-| 5 | Desenvolvedor Mobile | Nidlan Hendell | Telas mobile de confirmar presença (T-112), reagendar (T-113) e retirada voluntária (T-116), com testes de componente (T-114, T-122) e tela "Minhas solicitações" (T-121). Integração dos fluxos principais com a API real (T-130) e README do app com capturas (T-145). |
-| 6 | QA / DevOps | Maria Eduarda | E2E web com Playwright/Cypress (T-132) e E2E mobile com Maestro/Detox (T-133), ambos com evidência em `releases/release2`. CI com backend+web+mobile e publicação da cobertura (T-134), verificação da meta de 80% (T-135), regressão RF01–RF22 (T-136) e README de testes, cobertura, instalação e execução (T-146). |
+| 4 | Desenvolvedor Web 2 | Mirelle | Tela de solicitações do coordenador com filtros, aprovação e recusa com justificativa (T-119) e testes de componente (T-120). Tela do relatório por estudo com impressão e download CSV (T-127) e testes de componente (T-128). README da Release 2 com requisitos previstos × concluídos (T-144). |
+| 5 | Desenvolvedor Mobile | Nidlan Hendell | Telas mobile de confirmar presença (T-112), reagendar (T-113) e retirada voluntária (T-116, ainda desligada), com testes de componente (T-114 e parte da T-122). Integração dos fluxos principais com a API real (T-130) e README do app (T-145). |
+| 6 | QA / DevOps | Maria Eduarda | E2E web com Playwright (T-132), script do E2E mobile com Maestro (T-133), CI com backend, web e mobile e cobertura (T-134), meta de 80% (T-135), checklist de regressão (T-136) e README (T-146). Também fez o endpoint do painel (T-123, PR #89) e ligou o RF19 do app à API (PR #95). |
 
 ### Requisitos da sprint — situação final
 
 | ID | Concluído | Parcial | Não implementado | Observações |
 | --- | --- | --- | --- | --- |
 | RF19 | ☒ | ☐ | ☐ | `POST /me/visitas/{id}/confirmacao` e `POST /me/visitas/{id}/reagendamento`. Participante só confirma visita agendada e sua; não pode haver pedido pendente duplicado. Tela mobile com estados de carregando, sucesso e erro. |
-| RF20 | ☒ | ☐ | ☐ | `POST /me/estudos/{estudoId}/retirada` com motivo obrigatório (até 500 caracteres). Participante precisa estar INCLUIDO e não ter pedido pendente. Tela mobile com confirmação e aviso de consequências. |
+| RF20 | ☐ | ☒ | ☐ | API pronta (`POST /me/estudos/{estudoId}/retirada`, motivo obrigatório) e decisão na web. A tela do app está desligada porque não envia o motivo. |
 | Decisão do coordenador | ☒ | ☐ | ☐ | `GET /estudos/{id}/solicitacoes`, `POST /solicitacoes/{id}/aprovar` e `POST /solicitacoes/{id}/recusar`. Aprovar aplica o efeito (reagenda ou retira), recusa exige justificativa. Tela web com filtros e diálogos. |
 | RF21 | ☒ | ☐ | ☐ | `GET /estudos/{id}/painel` com candidatos por status, vagas ocupadas × limite, visitas por status e solicitações pendentes. Painel web por perfil. |
-| RF22 | ☒ | ☐ | ☐ | `GET /estudos/{id}/relatorio` com funil de recrutamento, taxa de comparecimento, visitas por status e retiradas com motivo. Tela web com download CSV. |
-| Integração | ☒ | ☐ | ☐ | Contrato OpenAPI de RF19–RF22 aprovado; mobile com API real nos fluxos principais; CORS e URLs alinhados. |
-| Qualidade | ☒ | ☐ | ☐ | E2E web e mobile, CI completo, 80% de cobertura no backend, regressão RF01–RF22. |
-| Documentação | ☒ | ☐ | ☐ | README da Release 2 com processo das Sprints 3 e 4, funcionalidades, capturas, testes, instalação e API. |
+| RF22 | ☒ | ☐ | ☐ | `GET /estudos/{id}/relatorio` com funil de recrutamento, taxa de comparecimento, visitas por status e retiradas com motivo (PR #96). Tela web com impressão e CSV. |
+| Integração | ☐ | ☒ | ☐ | Web e app com a API real; falta a retirada pelo app. |
+| Qualidade | ☐ | ☒ | ☐ | E2E web, CI e cobertura prontos; faltam a execução do E2E mobile e da regressão. |
+| Documentação | ☐ | ☒ | ☐ | Falta o roteiro da demonstração. |

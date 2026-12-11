@@ -56,14 +56,14 @@
 
 .barra-vagas {
   height: 10px;
-  border-radius: 999px;
-  background: var(--rosa-claro);
+  border-radius: 6px;
+  background: var(--primaria-suave);
   overflow: hidden;
 }
 .barra-vagas__preenchido {
   height: 100%;
-  border-radius: 999px;
-  background: var(--vinho);
+  border-radius: 6px;
+  background: var(--primaria);
 }
 .barra-vagas__preenchido--cheia { background: #2e7d32; }
 

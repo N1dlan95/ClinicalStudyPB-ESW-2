@@ -1,14 +1,4 @@
 .login {
-  --vinho: #4a1a2e;
-  --rosa: #b8456f;
-  --rosa-escuro: #9c3a5e;
-  --rosa-claro: #f6d3df;
-  --fundo: #fcf5f7;
-  --texto: #2b2328;
-  --texto-suave: #6b6066;
-  --borda: #e6dde1;
-  --erro: #b42318;
-  --erro-fundo: #fdf0f0;
 
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -24,7 +14,7 @@
   flex-direction: column;
   justify-content: space-between;
   padding: 48px;
-  background: var(--vinho);
+  background: var(--primaria);
   color: #fff;
 }
 
@@ -48,9 +38,9 @@
   place-items: center;
   width: 40px;
   height: 40px;
-  border-radius: 10px;
-  background: var(--rosa-claro);
-  color: var(--vinho);
+  border-radius: 6px;
+  background: var(--primaria-suave);
+  color: var(--primaria);
 }
 
 .login__chamada {
@@ -64,7 +54,7 @@
   height: 3px;
   margin-bottom: 24px;
   border-radius: 2px;
-  background: var(--rosa);
+  background: var(--destaque);
 }
 
 .login__chamada h2 {
@@ -91,7 +81,7 @@
   bottom: -120px;
   width: 320px;
   height: 320px;
-  border: 1px solid rgba(184, 69, 111, 0.6);
+  border: 1px solid rgba(20, 116, 111, 0.6);
   border-radius: 50%;
 }
 
@@ -104,12 +94,12 @@
 
 .login__circulos::before {
   inset: 55px;
-  border: 1px solid rgba(184, 69, 111, 0.6);
+  border: 1px solid rgba(20, 116, 111, 0.6);
 }
 
 .login__circulos::after {
   inset: 105px;
-  background: rgba(184, 69, 111, 0.45);
+  background: rgba(20, 116, 111, 0.45);
 }
 
 /* Lado direito */
@@ -128,15 +118,15 @@
 .login__cartao {
   padding: 32px 28px;
   border: 1px solid var(--borda);
-  border-radius: 14px;
+  border-radius: 8px;
   background: #fff;
-  box-shadow: 0 12px 32px rgba(74, 26, 46, 0.08);
+  box-shadow: 0 12px 32px rgba(12, 45, 56, 0.06);
 }
 
 .login__cartao h1 {
   margin: 0;
   font-size: 26px;
-  color: var(--vinho);
+  color: var(--primaria);
 }
 
 .login__subtitulo {
@@ -160,12 +150,12 @@
   margin-bottom: 6px;
   font-size: 13px;
   font-weight: 600;
-  color: var(--vinho);
+  color: var(--primaria);
 }
 
 .campo__link {
   font-size: 13px;
-  color: var(--rosa);
+  color: var(--destaque);
 }
 
 .campo__input {
@@ -176,13 +166,13 @@
   color: var(--texto);
   background: #fff;
   border: 1px solid var(--borda);
-  border-radius: 8px;
+  border-radius: 6px;
 }
 
 .campo__input:focus {
   outline: none;
-  border-color: var(--rosa);
-  box-shadow: 0 0 0 3px rgba(184, 69, 111, 0.15);
+  border-color: var(--destaque);
+  box-shadow: 0 0 0 3px rgba(20, 116, 111, 0.15);
 }
 
 .campo__input--erro {
@@ -203,14 +193,14 @@
   font: inherit;
   font-weight: 600;
   color: #fff;
-  background: var(--rosa);
+  background: var(--destaque);
   border: none;
-  border-radius: 8px;
+  border-radius: 6px;
   cursor: pointer;
 }
 
 .login__botao:hover {
-  background: var(--rosa-escuro);
+  background: var(--destaque-escuro);
 }
 
 .login__botao:disabled {
@@ -228,7 +218,7 @@
   color: var(--erro);
   background: var(--erro-fundo);
   border: 1px solid #f3c1bb;
-  border-radius: 8px;
+  border-radius: 6px;
 }
 
 .login__alerta svg {
@@ -237,7 +227,7 @@
 }
 
 .login__botao:focus-visible {
-  outline: 2px solid var(--vinho);
+  outline: 2px solid var(--primaria);
   outline-offset: 2px;
 }
 
@@ -253,7 +243,7 @@
 .login__aviso svg {
   flex-shrink: 0;
   margin-top: 2px;
-  color: var(--rosa);
+  color: var(--destaque);
 }
 
 /* Em telas pequenas, esconde o painel da esquerda */
@@ -271,8 +261,8 @@
 .login__demo {
   margin-top: 20px;
   padding: 16px 18px;
-  border: 1px dashed var(--borda, #eadde2);
-  border-radius: 12px;
+  border: 1px dashed var(--borda, #dde3e6);
+  border-radius: 8px;
   background: #fff;
 }
 .login__demo h2 { margin: 0 0 4px; font-size: 14px; }
@@ -280,8 +270,8 @@
 .login__demo-dica code {
   padding: 1px 6px;
   border-radius: 4px;
-  background: #fbe9ef;
-  color: #b5446e;
+  background: var(--primaria-suave);
+  color: var(--primaria);
   font-weight: 600;
 }
 .login__demo ul { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
@@ -291,23 +281,23 @@
   gap: 2px 8px;
   width: 100%;
   padding: 8px 12px;
-  border: 1px solid #eadde2;
-  border-radius: 8px;
+  border: 1px solid #dde3e6;
+  border-radius: 6px;
   background: #fff;
   color: inherit;
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
-.login__demo-conta:hover { border-color: #b5446e; background: #fbf6f7; }
+.login__demo-conta:hover { border-color: var(--primaria); background: #f5f7f8; }
 .login__demo-conta strong { font-size: 13px; }
 .login__demo-conta small { grid-column: 1 / -1; font-size: 12px; color: var(--texto-suave); }
 .login__demo-perfil {
   align-self: center;
   padding: 2px 8px;
-  border-radius: 10px;
-  background: #fbe9ef;
-  color: #b5446e;
+  border-radius: 6px;
+  background: var(--primaria-suave);
+  color: var(--primaria);
   font-size: 11px;
   font-weight: 600;
 }

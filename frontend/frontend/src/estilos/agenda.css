@@ -22,7 +22,7 @@
   color: var(--texto);
 }
 .agenda-indicador__detalhe {
-  font-size: 10px;
+  font-size: 11px;
   color: var(--texto-suave);
 }
 
@@ -53,28 +53,6 @@
 }
 
 /* ---------- Selos de status da visita agendada ---------- */
-.selo--visita-agendada {
-  background: #e4eefb;
-  color: #1f4f8f;
-}
-.selo--visita-realizada {
-  background: #e3f4e6;
-  color: #2e7d32;
-}
-.selo--visita-ausente {
-  background: var(--atencao-fundo);
-  color: #8a5a00;
-}
-.selo--visita-cancelada {
-  background: var(--erro-fundo);
-  color: var(--erro);
-}
-.selo--fora-janela {
-  background: var(--atencao-fundo);
-  border: 1px solid #f0d9a8;
-  color: #8a5a00;
-  margin-left: 6px;
-}
 
 /* ---------- Estados de vazio e carregando (R2-07 e R2-08) ---------- */
 .agenda-estado {
@@ -89,8 +67,8 @@
   width: 44px;
   height: 44px;
   border-radius: 50%;
-  background: var(--rosa-claro);
-  color: var(--vinho);
+  background: var(--primaria-suave);
+  color: var(--primaria);
   display: grid;
   place-items: center;
   font-size: 20px;
@@ -124,16 +102,16 @@
 }
 .agenda-skeleton__linha {
   height: 36px;
-  border-radius: 8px;
-  background: linear-gradient(90deg, #f5ecef 25%, #fbe9ef 50%, #f5ecef 75%);
+  border-radius: 6px;
+  background: linear-gradient(90deg, #eef2f3 25%, var(--primaria-suave) 50%, #eef2f3 75%);
 }
 
 /* ---------- Resumo da janela e sugestão no agendamento (R2-02 e R2-03) ---------- */
 .resumo-janela {
   margin-top: 12px;
   padding: 12px 16px;
-  border-radius: 10px;
-  background: #fcf8fa;
+  border-radius: 6px;
+  background: #f8fafa;
   border: 1px solid var(--borda);
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
@@ -142,7 +120,7 @@
 .resumo-janela small {
   display: block;
   color: var(--texto-suave);
-  font-size: 10px;
+  font-size: 11px;
 }
 .resumo-janela strong {
   font-size: 12px;
@@ -160,7 +138,7 @@
 .resumo-visita-agendada small {
   display: block;
   color: var(--texto-suave);
-  font-size: 10px;
+  font-size: 11px;
 }
 .resumo-visita-agendada strong {
   font-size: 13px;
@@ -179,7 +157,7 @@
   gap: 4px;
   padding: 14px 16px;
   border: 1px solid var(--borda);
-  border-radius: 10px;
+  border-radius: 6px;
   background: #fff;
   color: var(--texto);
   text-align: left;
@@ -187,7 +165,7 @@
   font: inherit;
 }
 .opcao-acao-visita:hover {
-  border-color: var(--vinho);
+  border-color: var(--primaria);
 }
 .opcao-acao-visita strong {
   font-size: 13px;
@@ -198,11 +176,11 @@
   line-height: 1.4;
 }
 .opcao-acao-visita--ativa {
-  border-color: var(--vinho);
-  background: var(--rosa-claro);
+  border-color: var(--primaria);
+  background: var(--primaria-suave);
 }
 .opcao-acao-visita--ativa strong {
-  color: var(--vinho);
+  color: var(--primaria);
 }
 .opcao-acao-visita--perigo.opcao-acao-visita--ativa {
   border-color: var(--erro);

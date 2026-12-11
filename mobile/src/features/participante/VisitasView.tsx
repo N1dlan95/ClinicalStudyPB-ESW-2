@@ -7,6 +7,8 @@ import { Carregando, ErroCarregamento, ListaVazia } from '../../components/Estad
 import { StatusChip } from '../../components/StatusChip';
 import { FUNCIONALIDADES } from '../../config/funcionalidades';
 import { colors } from '../../theme/colors';
+import { fonteTitulo } from '../../theme/fontes';
+import { coluna } from '../../theme/telaStyles';
 import {
   dataDigitadaParaIso,
   formatarData,
@@ -115,6 +117,7 @@ export function VisitasView({ servico, token }: Props) {
       keyExtractor={(item) =>
         item.tipo === 'visita' ? `v-${item.visita.id}` : `s-${item.solicitacao.id}`
       }
+      style={styles.fundo}
       contentContainerStyle={styles.lista}
       onRefresh={recarregar}
       refreshing={carregando}
@@ -155,7 +158,7 @@ export function VisitasView({ servico, token }: Props) {
 function CardSolicitacaoReagendamento({ solicitacao }: { solicitacao: SolicitacaoReagendamento }) {
   const status = rotuloStatusSolicitacao[solicitacao.status];
   return (
-    <View style={styles.item}>
+    <View style={styles.itemSolicitacao}>
       <Card>
         <View style={styles.linha}>
           <View style={styles.flex}>
@@ -199,6 +202,12 @@ function CardVisita({
   const mostrarAcoes = FUNCIONALIDADES.confirmarPresencaEReagendamento && visita.status === 'AGENDADA';
   return (
     <View style={styles.item}>
+      {/* Marco na linha do tempo: cheio para o que está por vir, vazado para o que já passou */}
+      <View style={styles.trilho}>
+        <View style={styles.trilhoLinha} />
+        <View style={[styles.trilhoPonto, visita.status !== 'AGENDADA' && styles.trilhoPontoPassado]} />
+      </View>
+      <View style={styles.flex}>
       <Card>
         <View style={styles.linha}>
           <View style={styles.flex}>
@@ -218,6 +227,7 @@ function CardVisita({
           </Text>
         )}
       </Card>
+      </View>
     </View>
   );
 }
@@ -267,6 +277,7 @@ function AcoesRf19({
         <View style={styles.acoes}>
           <TextInput
             style={styles.campo}
+            placeholderTextColor={colors.textMuted}
             value={data}
             onChangeText={setData}
             placeholder="Nova data (DD/MM/AAAA)"
@@ -276,6 +287,7 @@ function AcoesRf19({
           />
           <TextInput
             style={styles.campo}
+            placeholderTextColor={colors.textMuted}
             value={motivo}
             onChangeText={setMotivo}
             placeholder="Motivo do pedido"
@@ -339,13 +351,19 @@ function AcoesRf19({
 }
 
 const styles = StyleSheet.create({
-  lista: { paddingBottom: 20 },
-  item: { paddingHorizontal: 20, paddingTop: 12 },
-  secao: { fontSize: 15, fontWeight: '700', color: colors.text, paddingHorizontal: 20, paddingTop: 20 },
+  fundo: { backgroundColor: colors.background },
+  lista: { ...coluna, paddingBottom: 20 },
+  trilho: { width: 14, alignItems: 'center', marginRight: 10 },
+  trilhoLinha: { position: 'absolute', top: 0, bottom: -12, width: 2, backgroundColor: colors.divider },
+  trilhoPonto: { width: 14, height: 14, borderRadius: 7, marginTop: 20, backgroundColor: colors.primary },
+  trilhoPontoPassado: { backgroundColor: colors.background, borderWidth: 3, borderColor: colors.neutral },
+  item: { flexDirection: 'row', paddingHorizontal: 20, paddingTop: 12 },
+  itemSolicitacao: { paddingHorizontal: 20, paddingTop: 12 },
+  secao: { fontSize: 18, fontWeight: '700', color: colors.text, fontFamily: fonteTitulo, paddingHorizontal: 20, paddingTop: 20 },
   erro: { color: colors.error, fontSize: 14, marginTop: 8 },
   linha: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   flex: { flex: 1, gap: 2 },
-  titulo: { fontSize: 16, fontWeight: '600', color: colors.text },
+  titulo: { fontSize: 18, fontWeight: '700', color: colors.text, fontFamily: fonteTitulo },
   texto: { fontSize: 14, color: colors.text },
   muted: { fontSize: 14, color: colors.textMuted },
   muted12: { fontSize: 12, color: colors.textMuted },
@@ -356,11 +374,13 @@ const styles = StyleSheet.create({
   campo: { borderWidth: 1, borderColor: colors.border, borderRadius: 8, padding: 10, fontSize: 15, color: colors.text },
   modalFundo: {
     flex: 1,
-    backgroundColor: 'rgba(43, 35, 40, 0.45)',
+    backgroundColor: 'rgba(6, 37, 45, 0.65)',
     justifyContent: 'center',
     padding: 20,
   },
   modalCartao: {
+    ...coluna,
+    maxWidth: 460,
     backgroundColor: colors.surface,
     borderRadius: 14,
     padding: 20,

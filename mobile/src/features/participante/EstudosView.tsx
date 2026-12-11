@@ -6,8 +6,11 @@ import { Cabecalho } from '../../components/Cabecalho';
 import { Card } from '../../components/Card';
 import { Carregando, ErroCarregamento, ListaVazia } from '../../components/EstadoTela';
 import { StatusChip } from '../../components/StatusChip';
+import { TrilhaEstado } from '../../components/TrilhaEstado';
 import { FUNCIONALIDADES } from '../../config/funcionalidades';
 import { colors } from '../../theme/colors';
+import { fonteTitulo } from '../../theme/fontes';
+import { coluna } from '../../theme/telaStyles';
 import { formatarData, formatarDataHora, rotuloParticipacao, rotuloStatusEstudo } from './formatacao';
 import type { ParticipanteService } from './participanteService';
 import type { EstudoParticipante } from './types';
@@ -216,10 +219,13 @@ function CardEstudo({
         </View>
         <Text style={styles.titulo}>{estudo.titulo}</Text>
         <Text style={styles.muted}>Responsável: {estudo.responsavel}</Text>
-        <Text style={styles.muted}>Estudo: {rotuloStatusEstudo[estudo.estado].texto}</Text>
+        <View style={styles.fase}>
+          <TrilhaEstado estado={estudo.estado} />
+          <Text style={styles.muted}>Estudo: {rotuloStatusEstudo[estudo.estado].texto}</Text>
+        </View>
         {estudo.proximaVisita && (
           <View style={styles.proxima}>
-            <Ionicons name="calendar-outline" size={20} color={colors.primary} />
+            <Ionicons name="calendar-outline" size={22} color={colors.sinal} />
             <View style={styles.flex}>
               <Text style={styles.proximaRotulo}>Próxima visita</Text>
               <Text style={styles.proximaTexto}>
@@ -247,12 +253,13 @@ function CardEstudo({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
-  lista: { paddingBottom: 20 },
+  container: { flex: 1, backgroundColor: colors.background },
+  lista: { ...coluna, paddingBottom: 20 },
   item: { paddingHorizontal: 20, paddingTop: 12 },
   linha: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   periodo: { fontSize: 12, color: colors.textMuted },
-  titulo: { fontSize: 17, fontWeight: '600', color: colors.text },
+  titulo: { fontSize: 20, fontWeight: '700', color: colors.text, fontFamily: fonteTitulo },
+  fase: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   texto: { fontSize: 14, color: colors.text, lineHeight: 20 },
   negrito: { fontWeight: '700' },
   muted: { fontSize: 14, color: colors.textMuted },
@@ -261,12 +268,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 10,
     alignItems: 'center',
-    backgroundColor: colors.background,
+    backgroundColor: colors.abismo,
     borderRadius: 8,
-    padding: 12,
+    padding: 14,
   },
-  proximaRotulo: { fontSize: 12, color: colors.textMuted },
-  proximaTexto: { fontSize: 14, fontWeight: '600', color: colors.text },
+  proximaRotulo: { fontSize: 12, color: colors.sobreEscuro },
+  proximaTexto: { fontSize: 15, fontWeight: '600', color: '#FFFFFF' },
   rodapeCard: { gap: 8 },
   link: { minHeight: 44, justifyContent: 'center' },
   linkTexto: { fontSize: 14, fontWeight: '600', color: colors.primary },
@@ -281,11 +288,13 @@ const styles = StyleSheet.create({
   erro: { fontSize: 14, color: colors.error },
   modalFundo: {
     flex: 1,
-    backgroundColor: 'rgba(43, 35, 40, 0.45)',
+    backgroundColor: 'rgba(6, 37, 45, 0.65)',
     justifyContent: 'center',
     padding: 20,
   },
   modalCartao: {
+    ...coluna,
+    maxWidth: 460,
     backgroundColor: colors.surface,
     borderRadius: 14,
     padding: 20,

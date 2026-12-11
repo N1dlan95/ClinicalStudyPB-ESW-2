@@ -6,6 +6,7 @@ import { Card } from '../../components/Card';
 import { Carregando, ErroCarregamento } from '../../components/EstadoTela';
 import { FUNCIONALIDADES } from '../../config/funcionalidades';
 import { colors } from '../../theme/colors';
+import { coluna } from '../../theme/telaStyles';
 import type { Usuario } from '../auth/types';
 import type { ParticipanteService } from './participanteService';
 import type { EstudoParticipante } from './types';
@@ -41,7 +42,7 @@ export function PerfilView({ servico, token, usuario, onSair }: Props) {
   const ativos = (dados ?? []).filter((e) => e.participacao === 'INCLUIDO' && e.estado !== 'ENCERRADO');
 
   return (
-    <ScrollView contentContainerStyle={styles.conteudo}>
+    <ScrollView style={styles.fundo} contentContainerStyle={styles.conteudo}>
       <Cabecalho titulo="Perfil" />
       <View style={styles.corpo}>
         <Card>
@@ -154,11 +155,12 @@ function CardRetirada({
 }
 
 const styles = StyleSheet.create({
-  conteudo: { flexGrow: 1, paddingBottom: 20 },
-  corpo: { flex: 1, paddingHorizontal: 20, paddingTop: 8, gap: 16 },
+  fundo: { backgroundColor: colors.background },
+  conteudo: { ...coluna, flexGrow: 1, paddingBottom: 20 },
+  corpo: { flex: 1, paddingHorizontal: 20, paddingTop: 16, gap: 16 },
   usuario: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  avatar: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  avatarTexto: { fontSize: 18, fontWeight: '700', color: colors.primary },
+  avatar: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.abismo, alignItems: 'center', justifyContent: 'center' },
+  avatarTexto: { fontSize: 18, fontWeight: '700', color: colors.sinal },
   flex: { flex: 1 },
   nome: { fontSize: 17, fontWeight: '600', color: colors.text },
   muted: { fontSize: 14, color: colors.textMuted },

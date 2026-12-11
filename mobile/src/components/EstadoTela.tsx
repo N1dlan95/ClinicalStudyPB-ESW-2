@@ -27,7 +27,7 @@ export function ListaVazia({ mensagem }: { mensagem: string }) {
 }
 
 const styles = StyleSheet.create({
-  centro: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 },
+  centro: { flex: 1, backgroundColor: colors.background, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24 },
   erro: { color: colors.error, fontSize: 15, textAlign: 'center' },
   vazio: { color: colors.textMuted, fontSize: 15, textAlign: 'center', marginTop: 24 },
 });

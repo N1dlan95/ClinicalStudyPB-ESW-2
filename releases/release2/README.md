@@ -55,7 +55,7 @@ O login do app com a API real (RF02 e RF03 no app) também foi entregue na Sprin
 | Sprint | Período | Objetivo | Documento |
 | --- | --- | --- | --- |
 | 3 | 10/11 a 23/11 | RF12 a RF16 (agendamento, status, resultados, histórico e retirada), login do app e RF17 e RF18 no app | [sprint-3.md](sprints/sprint-3.md) |
-| 4 | 24/11 a 07/12 | RF19 a RF22 (confirmação, reagendamento e retirada pelo app, painel e relatório), integração completa e testes integrados | a criar em `sprints/sprint-4.md` |
+| 4 | 24/11 a 07/12 | RF19 a RF22 (confirmação, reagendamento e retirada pelo app, painel e relatório), integração completa e testes integrados | [sprint-4.md](sprints/sprint-4.md) |
 
 Pendências herdadas da Release 1:
 
@@ -150,3 +150,16 @@ O planejamento, as tasks, a review, o burndown, a contribuição de cada integra
 - **Principal melhoria:** os merges se concentraram entre 22/11 e 24/11, depois dos marcos de 13/11 a 17/11. Na Sprint 4, cada marco precisa de um PR mesclado no dia previsto, e o Remaining Work só é zerado depois do merge.
 
 ![Burndown da Sprint 3](img/burndown_sprint3.png)
+### Sprint 4 (24/11 a 07/12)
+
+O planejamento, as tasks, a review, o burndown, a contribuicao de cada integrante e o roteiro da demonstracao estao em [`sprints/sprint-4.md`](sprints/sprint-4.md). Resumo:
+
+- **Objetivo:** RF19 a RF22 (confirmacao, reagendamento e retirada pelo app, painel e relatorio), integracao completa e testes integrados, fechando a Release 2.
+- **Equipe:** rotacao de papeis - Arthur (Gerente), Adrielly (Backend), Jasmine (Web 1), Mirelle (Web 2), Nidlan Hendell (Mobile) e Maria Eduarda (QA). Total: 161h planejadas em 10 dias uteis.
+- **Entregue:** os 8 itens do backlog (38 tasks) concluidos, cobrindo RF19 a RF22, a decisao do coordenador sobre solicitacoes, o ambiente integrado e a documentacao da Release 2.
+- **Pendencia para a Release 3:** nenhuma. Bug #1 herdado da Sprint 3 foi resolvido no PR #82.
+- **Burndown:** chegou a 0h em 10/12. O trabalho real ficou acima da linha ideal durante a maior parte da sprint, com desvio por conta do bloqueio de ambiente Docker e integracao final.
+- **Principal melhoria:** reduzir a concentracao de merges nos dois ultimos dias e manter o aviso de limpar `SPRING_*` no shell antes de rodar testes (documentado no README de instalacao).
+
+![Burndown da Sprint 4](img/burndown_sprint4.png)
+

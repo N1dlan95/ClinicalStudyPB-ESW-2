@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { ComponentProps } from 'react';
 import { Redirect, Tabs } from 'expo-router';
+import { Platform } from 'react-native';
 import { Carregando } from '../../components/EstadoTela';
 import { useAuth } from '../../features/auth/AuthContext';
 import { colors } from '../../theme/colors';
@@ -9,7 +10,7 @@ type NomeIcone = ComponentProps<typeof Ionicons>['name'];
 
 function icone(ativo: NomeIcone, inativo: NomeIcone) {
   return ({ focused, size }: { focused: boolean; size: number }) => (
-    <Ionicons name={focused ? ativo : inativo} size={size} color={focused ? colors.primary : colors.textMuted} />
+    <Ionicons name={focused ? ativo : inativo} size={size} color={focused ? colors.sinal : colors.sobreEscuro} />
   );
 }
 
@@ -24,9 +25,14 @@ export default function AppLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textMuted,
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.divider },
+        tabBarActiveTintColor: colors.sinal,
+        tabBarInactiveTintColor: colors.sobreEscuro,
+        tabBarStyle: {
+          backgroundColor: colors.abismo,
+          borderTopColor: colors.abismo,
+          // No navegador os rótulos ficavam cortados; no aparelho a altura já considera a área segura
+          ...(Platform.OS === 'web' ? { height: 64, paddingBottom: 8, paddingTop: 4 } : null),
+        },
         tabBarLabelStyle: { fontSize: 12, fontWeight: '600' },
       }}
     >

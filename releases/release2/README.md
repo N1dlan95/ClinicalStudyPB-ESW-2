@@ -22,8 +22,8 @@ Situação em 11/12/2026, conferida na `develop` e nos PRs abertos. Se algum PR 
 | RF16 | Retirada do participante | 3 | ☒ | ☐ | ☐ | Motivo obrigatório; cancela as visitas agendadas e libera a vaga |
 | RF17 | App: estudos do participante | 3 | ☒ | ☐ | ☐ | Tela Estudos com a API real, inclusive a participação retirada |
 | RF18 | App: visitas do participante | 3 | ☒ | ☐ | ☐ | Tela Visitas com próximas visitas e histórico |
-| RF19 | App: confirmar presença ou pedir reagendamento | 4 | ☒ | ☐ | ☐ | API e decisão do coordenador (PRs #83 e #84); telas do app ligadas à API (PR #95) |
-| RF20 | App: pedir retirada voluntária | 4 | ☐ | ☒ | ☐ | API e decisão do coordenador prontas (PRs #83 e #84). A tela do app está desligada porque não envia o motivo |
+| RF19 | App: confirmar presença ou pedir reagendamento | 4 | ☒ | ☐ | ☐ | API e decisão do coordenador (PRs #83 e #84); telas do app ligadas à API (PR #95), pop-up de confirmação e histórico de solicitações (`b30edeb`) |
+| RF20 | App: pedir retirada voluntária | 4 | ☒ | ☐ | ☐ | API e decisão do coordenador (PRs #83 e #84); tela no app ligada com aviso de consequências, motivo obrigatório e diálogo de confirmação (`e015c0e`) |
 | RF21 | Painel com candidatos, incluídos e visitas | 4 | ☒ | ☐ | ☐ | Endpoint (PR #89) e telas web (PR #88) |
 | RF22 | Relatório de recrutamento e acompanhamento | 4 | ☒ | ☐ | ☐ | Tela web com impressão e CSV (PRs #85 e #86) e endpoint (PR #96) |
 
@@ -34,8 +34,8 @@ O login do app com a API real (RF02 e RF03 no app) também foi entregue na Sprin
 | Situação | Quantidade | Requisitos |
 | --- | --- | --- |
 | Previstos | 11 | RF12 a RF22 |
-| Concluídos | 10 | RF12 a RF19, RF21 e RF22 |
-| Parciais | 1 | RF20 |
+| Concluídos | 11 | RF12 a RF22 |
+| Parciais | 0 | — |
 | Não implementados | 0 | — |
 
 ### Problemas conhecidos

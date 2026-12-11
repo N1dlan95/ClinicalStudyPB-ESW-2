@@ -49,8 +49,8 @@ export function Botao({ titulo, onPress, variante = 'primario', carregando, desa
 
 const styles = StyleSheet.create({
   botao: {
-    minHeight: 44,
-    borderRadius: 8,
+    minHeight: 46,
+    borderRadius: 6,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',

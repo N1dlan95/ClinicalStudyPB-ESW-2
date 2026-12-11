@@ -69,6 +69,52 @@ describe('RF19: ações na visita', () => {
     await user.press(await screen.findByRole('button', { name: 'Confirmar presença' }));
     expect(await screen.findByText('Sem conexão')).toBeOnTheScreen();
   });
+
+  it('pede confirmação em pop-up antes de reagendar quando a presença já foi confirmada', async () => {
+    const user = userEvent.setup();
+    await renderizar({
+      listarVisitas: jest.fn().mockResolvedValue([{ ...agendada, presencaConfirmadaEm: '2026-12-10T10:00:00' }]),
+    });
+
+    await user.press(await screen.findByRole('button', { name: 'Solicitar reagendamento' }));
+    expect(
+      await screen.findByText(
+        'Você já confirmou presença nesta visita, tem certeza que deseja solicitar reagendamento?',
+      ),
+    ).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(screen.queryByLabelText('Nova data')).not.toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Solicitar reagendamento' }));
+    await user.press(await screen.findByRole('button', { name: 'Sim, continuar' }));
+    expect(await screen.findByLabelText('Nova data')).toBeOnTheScreen();
+  });
+
+  it('exibe a seção Solicitações de reagendamento com status, data sugerida e motivo', async () => {
+    await renderizar({
+      listarSolicitacoesReagendamento: jest.fn().mockResolvedValue([
+        {
+          id: 99,
+          status: 'PENDENTE',
+          estudoTitulo: 'Estudo de Controle Glicêmico',
+          visitaId: 13,
+          visitaNome: 'Retorno de 30 dias',
+          dataHoraVisita: '2026-12-30T09:00:00',
+          dataSugerida: '2027-01-20',
+          motivo: 'Viagem de trabalho',
+          criadaEm: '2026-12-11T09:00:00',
+          decididaEm: null,
+          justificativa: null,
+        },
+      ]),
+    });
+
+    expect(await screen.findByText('Solicitações de reagendamento')).toBeOnTheScreen();
+    expect(screen.getByText('Em análise')).toBeOnTheScreen();
+    expect(screen.getByText('Nova data sugerida: 20/01/2027')).toBeOnTheScreen();
+    expect(screen.getByText('Motivo: Viagem de trabalho')).toBeOnTheScreen();
+  });
 });
 
 describe('RF20: pedido de retirada', () => {
@@ -83,14 +129,15 @@ describe('RF20: pedido de retirada', () => {
     return user;
   }
 
-  it('envia o pedido depois da confirmação', async () => {
-    const solicitar = jest.fn().mockResolvedValue({ ...estudoIncluido, retiradaSolicitada: true });
+  it('envia o pedido com motivo depois da confirmação', async () => {
+    const solicitar = jest.fn().mockResolvedValue(undefined);
     await renderizar(solicitar);
 
     const user = await abrirConfirmacao();
+    await user.type(screen.getByLabelText('Motivo da retirada'), 'Indisponibilidade de agenda');
     await user.press(screen.getByRole('button', { name: 'Confirmar retirada' }));
 
-    expect(solicitar).toHaveBeenCalledWith('jwt', estudoIncluido.id);
+    expect(solicitar).toHaveBeenCalledWith('jwt', estudoIncluido.id, { motivo: 'Indisponibilidade de agenda' });
     expect(await screen.findByText('Solicitação de retirada enviada à coordenação.')).toBeOnTheScreen();
   });
 
@@ -109,6 +156,7 @@ describe('RF20: pedido de retirada', () => {
     await renderizar(jest.fn().mockRejectedValue(new Error('Falha no envio')));
 
     const user = await abrirConfirmacao();
+    await user.type(screen.getByLabelText('Motivo da retirada'), 'Motivo');
     await user.press(screen.getByRole('button', { name: 'Confirmar retirada' }));
 
     expect(await screen.findByText('Falha no envio')).toBeOnTheScreen();

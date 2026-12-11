@@ -50,3 +50,25 @@ export interface PedidoReagendamento {
   dataSugerida: string; // ISO yyyy-mm-dd
   motivo: string;
 }
+
+/** Corpo de POST /api/participantes/me/estudos/{id}/retirada (RF20). */
+export interface PedidoRetirada {
+  motivo: string;
+}
+
+export type StatusSolicitacao = 'PENDENTE' | 'APROVADA' | 'RECUSADA';
+
+/** Item de GET /api/participantes/me/solicitacoes filtrado para REAGENDAMENTO (RF19). */
+export interface SolicitacaoReagendamento {
+  id: number;
+  status: StatusSolicitacao;
+  estudoTitulo: string;
+  visitaId: number | null;
+  visitaNome: string;
+  dataHoraVisita: string | null;
+  dataSugerida: string | null; // ISO yyyy-mm-dd
+  motivo: string | null;
+  criadaEm: string;
+  decididaEm: string | null;
+  justificativa: string | null;
+}

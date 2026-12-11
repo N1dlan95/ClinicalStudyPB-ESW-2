@@ -42,6 +42,7 @@ export function criarServico(campos: Partial<ParticipanteService> = {}): Partici
   return {
     listarEstudos: jest.fn().mockResolvedValue([estudoIncluido, estudoRetirado]),
     listarVisitas: jest.fn().mockResolvedValue(visitas),
+    listarSolicitacoesReagendamento: jest.fn().mockResolvedValue([]),
     confirmarPresenca: jest.fn(),
     solicitarReagendamento: jest.fn(),
     solicitarRetirada: jest.fn(),

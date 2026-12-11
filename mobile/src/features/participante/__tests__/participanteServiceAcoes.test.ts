@@ -9,14 +9,25 @@ globalThis.fetch = fetchMock as unknown as typeof fetch;
 beforeEach(() => fetchMock.mockReset());
 
 describe('participanteService (ações na API real)', () => {
-  it.each([
-    ['confirmarPresenca', '/api/participantes/me/visitas/5/confirmacao'],
-    ['solicitarRetirada', '/api/participantes/me/estudos/5/retirada'],
-  ] as const)('%s envia POST para %s e devolve o corpo', async (metodo, caminho) => {
+  it('confirmarPresenca envia POST para /confirmacao e devolve o corpo', async () => {
     fetchMock.mockResolvedValue({ ok: true, status: 200, json: async () => ({ id: 5 }) });
 
-    await expect(participanteService[metodo]('jwt', 5)).resolves.toEqual({ id: 5 });
-    expect(fetchMock).toHaveBeenCalledWith(`http://api.teste${caminho}`, expect.objectContaining({ method: 'POST' }));
+    await expect(participanteService.confirmarPresenca('jwt', 5)).resolves.toEqual({ id: 5 });
+    expect(fetchMock).toHaveBeenCalledWith(
+      'http://api.teste/api/participantes/me/visitas/5/confirmacao',
+      expect.objectContaining({ method: 'POST' }),
+    );
+  });
+
+  it('solicitarRetirada envia POST com motivo para /retirada', async () => {
+    fetchMock.mockResolvedValue({ ok: true, status: 201, json: async () => ({ id: 10 }) });
+
+    await participanteService.solicitarRetirada('jwt', 5, { motivo: 'Mudança de cidade' });
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      'http://api.teste/api/participantes/me/estudos/5/retirada',
+      expect.objectContaining({ method: 'POST', body: JSON.stringify({ motivo: 'Mudança de cidade' }) }),
+    );
   });
 
   it('o pedido de reagendamento leva a data e o motivo', async () => {
@@ -85,14 +96,28 @@ describe('participanteService (modo simulado)', () => {
     );
   });
 
-  it('marca o pedido de retirada no estudo', async () => {
-    await expect(criarServicoMock(0).solicitarRetirada('t', 1)).resolves.toMatchObject({ retiradaSolicitada: true });
+  it('marca o pedido de retirada no estudo e recusa pedido duplicado ou não incluído', async () => {
+    const servico = criarServicoMock(0);
+    await servico.solicitarRetirada('t', 1, { motivo: 'Motivo pessoal' });
+    await expect(servico.listarEstudos('t')).resolves.toContainEqual(
+      expect.objectContaining({ id: 1, retiradaSolicitada: true }),
+    );
+
+    // Pedido já pendente
+    await expect(servico.solicitarRetirada('t', 1, { motivo: 'Outro' })).rejects.toThrow(
+      'Já existe um pedido de retirada deste estudo aguardando a decisão do coordenador.',
+    );
+
+    // Estudo em que não está incluído (id 2 está RETIRADO)
+    await expect(servico.solicitarRetirada('t', 2, { motivo: 'Outro' })).rejects.toThrow(
+      'Você não está incluído neste estudo.',
+    );
   });
 
   it('recusa visita e estudo que não existem', async () => {
     const servico = criarServicoMock(0);
 
     await expect(servico.confirmarPresenca('t', 999)).rejects.toBeInstanceOf(ServicoError);
-    await expect(servico.solicitarRetirada('t', 999)).rejects.toBeInstanceOf(ServicoError);
+    await expect(servico.solicitarRetirada('t', 999, { motivo: 'x' })).rejects.toBeInstanceOf(ServicoError);
   });
 });

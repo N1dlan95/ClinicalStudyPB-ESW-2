@@ -27,11 +27,14 @@ Checklist da task T-136 (AB#4361): confere se o que foi entregue nas releases an
 
 ## 2. Bloqueios conhecidos (conferir antes de executar)
 
-| Casos | Motivo | Libera quando |
+> [!NOTE] Atualizado em 11/12/2026
+> Todos os bloqueios listados anteriormente foram resolvidos na `develop`: RF19 e RF20 estão ligados no app (`mobile/src/config/funcionalidades.ts`), o endpoint do painel (RF21, PR #89) e o endpoint do relatório (RF22, PR #96) foram mesclados.
+
+| Casos | Motivo | Situação |
 | --- | --- | --- |
-| RF19 e RF20 pelo app | As telas estão desligadas em `mobile/src/config/funcionalidades.ts` | As chaves forem ligadas. A API pode ser testada pelo Swagger |
-| RF21 | O endpoint `GET /estudos/{id}/painel` não está na `develop` | O PR #89 for mesclado |
-| RF22 com dados | O endpoint `GET /estudos/{id}/relatorio` não existe (T-126) | O endpoint for entregue |
+| RF19 e RF20 pelo app | Chaves de funcionalidade em `mobile/src/config/funcionalidades.ts` | **Liberado** — ambas as chaves ligadas na `develop` (`e015c0e`) |
+| RF21 | Endpoint `GET /estudos/{id}/painel` | **Liberado** — PR #89 mesclado na `develop` |
+| RF22 com dados | Endpoint `GET /estudos/{id}/relatorio` | **Liberado** — PR #96 mesclado na `develop` |
 
 ## 3. RF01 a RF04: usuários, acesso e estudos
 
@@ -113,16 +116,16 @@ Checklist da task T-136 (AB#4361): confere se o que foi entregue nas releases an
 
 | ID | Requisito | Fluxo testado | Perfil | Pré-condições | Dados | Resultado esperado | Obtido | Status | Defeito (AB#) | Evidência | Data |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| R-58 | RF21 | Números do painel | COORDENADOR | Estudo de qualidade do sono (V14) | Aba Painel | Candidatos por status, vagas, visitas e solicitações iguais aos das telas de origem |  | Bloqueado |  |  |  |
-| R-59 | RF21 | Estudo sem movimento | PESQUISADOR | Estudo novo | Aba Painel | Estado vazio, sem erro |  | Bloqueado |  |  |  |
-| R-60 | RF21 | Acesso por perfil e atalhos | PESQUISADOR, ADMINISTRADOR, PARTICIPANTE | Usuário autenticado | Rota e API do painel | Pesquisador e administrador consultam sem atalhos de decisão; participante recebe 403 |  | Bloqueado |  |  |  |
+| R-58 | RF21 | Números do painel | COORDENADOR | Estudo de qualidade do sono (V14) | Aba Painel | Candidatos por status, vagas, visitas e solicitações iguais aos das telas de origem |  | Não executado |  |  |  |
+| R-59 | RF21 | Estudo sem movimento | PESQUISADOR | Estudo novo | Aba Painel | Estado vazio, sem erro |  | Não executado |  |  |  |
+| R-60 | RF21 | Acesso por perfil e atalhos | PESQUISADOR, ADMINISTRADOR, PARTICIPANTE | Usuário autenticado | Rota e API do painel | Pesquisador e administrador consultam sem atalhos de decisão; participante recebe 403 |  | Não executado |  |  |  |
 
 ## 8. RF22: relatório do estudo
 
 | ID | Requisito | Fluxo testado | Perfil | Pré-condições | Dados | Resultado esperado | Obtido | Status | Defeito (AB#) | Evidência | Data |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| R-61 | RF22 | Relatório com dados | PESQUISADOR, COORDENADOR | Estudo com candidatos e visitas | Aba Relatório | Funil, visitas, comparecimento e retiradas corretos |  | Bloqueado |  |  |  |
-| R-62 | RF22 | Baixar CSV e imprimir | COORDENADOR | Relatório carregado; motivo de retirada começando com = | Botões Baixar CSV e Imprimir | CSV abre com acentos e o motivo aparece como texto; impressão sem menus |  | Bloqueado |  |  |  |
+| R-61 | RF22 | Relatório com dados | PESQUISADOR, COORDENADOR | Estudo com candidatos e visitas | Aba Relatório | Funil, visitas, comparecimento e retiradas corretos |  | Não executado |  |  |  |
+| R-62 | RF22 | Baixar CSV e imprimir | COORDENADOR | Relatório carregado; motivo de retirada começando com = | Botões Baixar CSV e Imprimir | CSV abre com acentos e o motivo aparece como texto; impressão sem menus |  | Não executado |  |  |  |
 | R-63 | RF22 | Servidor sem o relatório | COORDENADOR | Endpoint indisponível | Aba Relatório | Mensagem de erro com opção de tentar de novo |  | Não executado |  |  |  |
 | R-64 | RF22 | Acesso por perfil | ADMINISTRADOR | Usuário autenticado | Rota do relatório | Acesso negado |  | Não executado |  |  |  |
 

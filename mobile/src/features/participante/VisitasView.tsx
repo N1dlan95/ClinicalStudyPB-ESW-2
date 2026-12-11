@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { SectionList, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Modal, SectionList, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Botao } from '../../components/Botao';
 import { Cabecalho } from '../../components/Cabecalho';
 import { Card } from '../../components/Card';
@@ -7,9 +7,15 @@ import { Carregando, ErroCarregamento, ListaVazia } from '../../components/Estad
 import { StatusChip } from '../../components/StatusChip';
 import { FUNCIONALIDADES } from '../../config/funcionalidades';
 import { colors } from '../../theme/colors';
-import { dataDigitadaParaIso, formatarDataHora, rotuloStatusVisita } from './formatacao';
+import {
+  dataDigitadaParaIso,
+  formatarData,
+  formatarDataHora,
+  rotuloStatusSolicitacao,
+  rotuloStatusVisita,
+} from './formatacao';
 import type { ParticipanteService } from './participanteService';
-import type { PedidoReagendamento, Visita } from './types';
+import type { PedidoReagendamento, SolicitacaoReagendamento, Visita } from './types';
 import { useCarregamento } from './useCarregamento';
 
 interface Props {
@@ -17,36 +23,67 @@ interface Props {
   token: string;
 }
 
+type ItemSecao =
+  | { tipo: 'visita'; visita: Visita }
+  | { tipo: 'solicitacao'; solicitacao: SolicitacaoReagendamento };
+
 interface Secao {
   titulo: string;
   vazio: string;
-  data: Visita[];
+  data: ItemSecao[];
+}
+
+interface DadosVisitas {
+  visitas: Visita[];
+  solicitacoes: SolicitacaoReagendamento[];
 }
 
 /**
  * RF18: próximas visitas e histórico de comparecimento, na mesma tela.
- * RF19: confirmar presença e pedir reagendamento (chave em config/funcionalidades.ts).
+ * RF19: confirmar presença, pedir reagendamento e acompanhar solicitações enviadas.
  */
 export function VisitasView({ servico, token }: Props) {
   const [acaoEmAndamento, setAcaoEmAndamento] = useState<number | null>(null);
   const [erroAcao, setErroAcao] = useState<{ visitaId: number; texto: string } | null>(null);
-  const buscar = useCallback(() => servico.listarVisitas(token), [servico, token]);
+  const buscar = useCallback(async (): Promise<DadosVisitas> => {
+    const visitas = await servico.listarVisitas(token);
+    const solicitacoes = servico.listarSolicitacoesReagendamento
+      ? await servico.listarSolicitacoesReagendamento(token).catch(() => [])
+      : [];
+    return { visitas, solicitacoes };
+  }, [servico, token]);
   const { dados, setDados, erro, carregando, recarregar } = useCarregamento(buscar);
 
   if (carregando && !dados) return <Carregando />;
   if (erro) return <ErroCarregamento mensagem={erro} onTentarNovamente={recarregar} />;
 
-  const visitas = dados ?? [];
+  const visitas = dados?.visitas ?? [];
+  const solicitacoes = dados?.solicitacoes ?? [];
   const secoes: Secao[] = [
     {
       titulo: 'Próximas visitas',
       vazio: 'Nenhuma visita agendada.',
-      data: visitas.filter((v) => v.status === 'AGENDADA').sort((a, b) => a.dataHora.localeCompare(b.dataHora)),
+      data: visitas
+        .filter((v) => v.status === 'AGENDADA')
+        .sort((a, b) => a.dataHora.localeCompare(b.dataHora))
+        .map((visita) => ({ tipo: 'visita', visita })),
     },
+    ...(solicitacoes.length > 0
+      ? [
+          {
+            titulo: 'Solicitações de reagendamento',
+            vazio: 'Nenhuma solicitação de reagendamento enviada.',
+            data: solicitacoes.map((solicitacao) => ({ tipo: 'solicitacao' as const, solicitacao })),
+          },
+        ]
+      : []),
     {
       titulo: 'Histórico de comparecimento',
       vazio: 'Nenhuma visita no histórico.',
-      data: visitas.filter((v) => v.status !== 'AGENDADA').sort((a, b) => b.dataHora.localeCompare(a.dataHora)),
+      data: visitas
+        .filter((v) => v.status !== 'AGENDADA')
+        .sort((a, b) => b.dataHora.localeCompare(a.dataHora))
+        .map((visita) => ({ tipo: 'visita', visita })),
     },
   ];
 
@@ -56,7 +93,13 @@ export function VisitasView({ servico, token }: Props) {
     setErroAcao(null);
     try {
       const campos = await acao();
-      setDados((atual) => (atual ?? []).map((v) => (v.id === visitaId ? { ...v, ...campos } : v)));
+      const solicitacoesAtualizadas = servico.listarSolicitacoesReagendamento
+        ? await servico.listarSolicitacoesReagendamento(token).catch(() => solicitacoes)
+        : solicitacoes;
+      setDados((atual) => ({
+        visitas: (atual?.visitas ?? []).map((v) => (v.id === visitaId ? { ...v, ...campos } : v)),
+        solicitacoes: solicitacoesAtualizadas,
+      }));
       return true;
     } catch (e) {
       setErroAcao({ visitaId, texto: e instanceof Error ? e.message : 'Não foi possível concluir a operação.' });
@@ -69,7 +112,9 @@ export function VisitasView({ servico, token }: Props) {
   return (
     <SectionList
       sections={secoes}
-      keyExtractor={(v) => String(v.id)}
+      keyExtractor={(item) =>
+        item.tipo === 'visita' ? `v-${item.visita.id}` : `s-${item.solicitacao.id}`
+      }
       contentContainerStyle={styles.lista}
       onRefresh={recarregar}
       refreshing={carregando}
@@ -81,25 +126,59 @@ export function VisitasView({ servico, token }: Props) {
         </Text>
       )}
       renderSectionFooter={({ section }) => (section.data.length === 0 ? <ListaVazia mensagem={section.vazio} /> : null)}
-      renderItem={({ item }) => (
-        <CardVisita
-          visita={item}
-          ocupado={acaoEmAndamento === item.id}
-          erro={erroAcao?.visitaId === item.id ? erroAcao.texto : null}
-          onConfirmar={() =>
-            executar(item.id, async () => ({
-              presencaConfirmadaEm: (await servico.confirmarPresenca(token, item.id)).presencaConfirmadaEm,
-            }))
-          }
-          onReagendar={(pedido) =>
-            executar(item.id, async () => {
-              await servico.solicitarReagendamento(token, item.id, pedido);
-              return { reagendamentoSolicitado: true };
-            })
-          }
-        />
-      )}
+      renderItem={({ item }) =>
+        item.tipo === 'solicitacao' ? (
+          <CardSolicitacaoReagendamento solicitacao={item.solicitacao} />
+        ) : (
+          <CardVisita
+            visita={item.visita}
+            ocupado={acaoEmAndamento === item.visita.id}
+            erro={erroAcao?.visitaId === item.visita.id ? erroAcao.texto : null}
+            onConfirmar={() =>
+              executar(item.visita.id, async () => ({
+                presencaConfirmadaEm: (await servico.confirmarPresenca(token, item.visita.id)).presencaConfirmadaEm,
+              }))
+            }
+            onReagendar={(pedido) =>
+              executar(item.visita.id, async () => {
+                await servico.solicitarReagendamento(token, item.visita.id, pedido);
+                return { reagendamentoSolicitado: true };
+              })
+            }
+          />
+        )
+      }
     />
+  );
+}
+
+function CardSolicitacaoReagendamento({ solicitacao }: { solicitacao: SolicitacaoReagendamento }) {
+  const status = rotuloStatusSolicitacao[solicitacao.status];
+  return (
+    <View style={styles.item}>
+      <Card>
+        <View style={styles.linha}>
+          <View style={styles.flex}>
+            {solicitacao.estudoTitulo ? <Text style={styles.muted12}>{solicitacao.estudoTitulo}</Text> : null}
+            <Text style={styles.titulo}>{solicitacao.visitaNome}</Text>
+            {solicitacao.dataSugerida && (
+              <Text style={styles.texto}>Nova data sugerida: {formatarData(solicitacao.dataSugerida)}</Text>
+            )}
+          </View>
+          <StatusChip texto={status.texto} tipo={status.tipo} />
+        </View>
+        {solicitacao.motivo ? <Text style={styles.muted}>Motivo: {solicitacao.motivo}</Text> : null}
+        {solicitacao.justificativa ? (
+          <Text style={styles.texto}>Resposta da coordenação: {solicitacao.justificativa}</Text>
+        ) : null}
+        {solicitacao.criadaEm ? (
+          <Text style={styles.muted12}>
+            Solicitado em {formatarDataHora(solicitacao.criadaEm)}
+            {solicitacao.decididaEm ? ` · Respondido em ${formatarDataHora(solicitacao.decididaEm)}` : ''}
+          </Text>
+        ) : null}
+      </Card>
+    </View>
   );
 }
 
@@ -156,10 +235,19 @@ function AcoesRf19({
   onReagendar: (pedido: PedidoReagendamento) => Promise<boolean>;
 }) {
   const [pedindo, setPedindo] = useState(false);
+  const [confirmandoReagendamento, setConfirmandoReagendamento] = useState(false);
   const [data, setData] = useState('');
   const [motivo, setMotivo] = useState('');
   const [aviso, setAviso] = useState<string | null>(null);
   const confirmada = Boolean(visita.presencaConfirmadaEm);
+
+  function iniciarReagendamento() {
+    if (confirmada) {
+      setConfirmandoReagendamento(true);
+    } else {
+      setPedindo(true);
+    }
+  }
 
   async function enviar() {
     const dataSugerida = dataDigitadaParaIso(data);
@@ -209,12 +297,43 @@ function AcoesRf19({
             <Botao
               titulo="Solicitar reagendamento"
               variante="secundario"
-              onPress={() => setPedindo(true)}
+              onPress={iniciarReagendamento}
               desabilitado={ocupado}
             />
           )}
         </View>
       )}
+      <Modal
+        visible={confirmandoReagendamento}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setConfirmandoReagendamento(false)}
+      >
+        <View style={styles.modalFundo}>
+          <View style={styles.modalCartao} accessibilityViewIsModal>
+            <Text style={styles.modalTitulo}>Confirmar reagendamento</Text>
+            <Text style={styles.texto}>
+              Você já confirmou presença nesta visita, tem certeza que deseja solicitar reagendamento?
+            </Text>
+            <View style={styles.modalAcoes}>
+              <Botao
+                titulo="Cancelar"
+                variante="neutro"
+                onPress={() => setConfirmandoReagendamento(false)}
+                flex
+              />
+              <Botao
+                titulo="Sim, continuar"
+                onPress={() => {
+                  setConfirmandoReagendamento(false);
+                  setPedindo(true);
+                }}
+                flex
+              />
+            </View>
+          </View>
+        </View>
+      </Modal>
     </>
   );
 }
@@ -235,4 +354,18 @@ const styles = StyleSheet.create({
   avisoAlerta: { color: colors.warning, backgroundColor: colors.warningBackground },
   acoes: { gap: 8, marginTop: 4 },
   campo: { borderWidth: 1, borderColor: colors.border, borderRadius: 8, padding: 10, fontSize: 15, color: colors.text },
+  modalFundo: {
+    flex: 1,
+    backgroundColor: 'rgba(43, 35, 40, 0.45)',
+    justifyContent: 'center',
+    padding: 20,
+  },
+  modalCartao: {
+    backgroundColor: colors.surface,
+    borderRadius: 14,
+    padding: 20,
+    gap: 12,
+  },
+  modalTitulo: { fontSize: 18, fontWeight: '700', color: colors.text },
+  modalAcoes: { flexDirection: 'row', gap: 8, marginTop: 4 },
 });

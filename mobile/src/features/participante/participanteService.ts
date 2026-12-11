@@ -1,6 +1,6 @@
 import { API_URL, USE_MOCK_API } from '../../config/env';
 import { SessaoExpiradaError, notificarSessaoExpirada } from '../auth/sessaoExpirada';
-import type { EstudoParticipante, PedidoReagendamento, Visita } from './types';
+import type { EstudoParticipante, PedidoReagendamento, SolicitacaoReagendamento, StatusSolicitacao, Visita } from './types';
 
 /**
  * Serviço do participante (RF17 a RF20). Os dados vêm sempre do usuário do token.
@@ -18,6 +18,7 @@ import type { EstudoParticipante, PedidoReagendamento, Visita } from './types';
 export interface ParticipanteService {
   listarEstudos(token: string): Promise<EstudoParticipante[]>;
   listarVisitas(token: string): Promise<Visita[]>;
+  listarSolicitacoesReagendamento?(token: string): Promise<SolicitacaoReagendamento[]>;
   confirmarPresenca(token: string, visitaId: number): Promise<Visita>;
   solicitarReagendamento(token: string, visitaId: number, pedido: PedidoReagendamento): Promise<void>;
   solicitarRetirada(token: string, estudoId: number): Promise<EstudoParticipante>;
@@ -64,9 +65,16 @@ async function mensagemDeErro(resposta: Response): Promise<string> {
 }
 
 interface SolicitacaoApi {
+  id: number;
   tipo: string;
-  status: string;
-  visita: { id: number } | null;
+  status: StatusSolicitacao;
+  estudo?: { id: number; titulo: string } | null;
+  visita: { id: number; nome?: string; dataHora?: string; local?: string | null } | null;
+  motivo?: string | null;
+  dataSugerida?: string | null;
+  criadaEm?: string;
+  decididaEm?: string | null;
+  justificativa?: string | null;
 }
 
 // A visita não diz se há pedido de reagendamento: isso vem da lista de solicitações pendentes
@@ -80,9 +88,29 @@ async function listarVisitasDaApi(token: string): Promise<Visita[]> {
   return visitas.map((v) => ({ ...v, reagendamentoSolicitado: pendentes.has(v.id) }));
 }
 
+async function listarSolicitacoesReagendamentoDaApi(token: string): Promise<SolicitacaoReagendamento[]> {
+  const solicitacoes = await requisicao<SolicitacaoApi[]>(token, 'GET', '/api/participantes/me/solicitacoes');
+  return solicitacoes
+    .filter((s) => s.tipo === 'REAGENDAMENTO')
+    .map((s) => ({
+      id: s.id,
+      status: s.status,
+      estudoTitulo: s.estudo?.titulo ?? '',
+      visitaId: s.visita?.id ?? null,
+      visitaNome: s.visita?.nome ?? 'Visita',
+      dataHoraVisita: s.visita?.dataHora ?? null,
+      dataSugerida: s.dataSugerida ?? null,
+      motivo: s.motivo ?? null,
+      criadaEm: s.criadaEm ?? '',
+      decididaEm: s.decididaEm ?? null,
+      justificativa: s.justificativa ?? null,
+    }));
+}
+
 const servicoApi: ParticipanteService = {
   listarEstudos: (t) => requisicao(t, 'GET', '/api/participantes/me/estudos'),
   listarVisitas: listarVisitasDaApi,
+  listarSolicitacoesReagendamento: listarSolicitacoesReagendamentoDaApi,
   confirmarPresenca: (t, id) => requisicao(t, 'POST', `/api/participantes/me/visitas/${id}/confirmacao`),
   solicitarReagendamento: async (t, id, pedido) => {
     await requisicao(t, 'POST', `/api/participantes/me/visitas/${id}/reagendamento`, pedido);
@@ -134,6 +162,8 @@ export function criarServicoMock(atrasoMs = 300): ParticipanteService {
       proximaVisita: null,
     },
   ];
+  const solicitacoes: SolicitacaoReagendamento[] = [];
+  let proximoIdSolicitacao = 1;
   const espera = () => new Promise((r) => setTimeout(r, atrasoMs));
   const atualizarVisita = async (id: number, campos: Partial<Visita>) => {
     await espera();
@@ -145,9 +175,23 @@ export function criarServicoMock(atrasoMs = 300): ParticipanteService {
   return {
     listarEstudos: async () => (await espera(), estudos.map((e) => ({ ...e }))),
     listarVisitas: async () => (await espera(), visitas.map((v) => ({ ...v }))),
+    listarSolicitacoesReagendamento: async () => (await espera(), solicitacoes.map((s) => ({ ...s }))),
     confirmarPresenca: (_t, id) => atualizarVisita(id, { presencaConfirmadaEm: diasDeHoje(0) }),
-    solicitarReagendamento: async (_t, id) => {
-      await atualizarVisita(id, { reagendamentoSolicitado: true });
+    solicitarReagendamento: async (_t, id, pedido) => {
+      const v = await atualizarVisita(id, { reagendamentoSolicitado: true });
+      solicitacoes.unshift({
+        id: proximoIdSolicitacao++,
+        status: 'PENDENTE',
+        estudoTitulo: v.estudoTitulo,
+        visitaId: v.id,
+        visitaNome: v.nome,
+        dataHoraVisita: v.dataHora,
+        dataSugerida: pedido.dataSugerida,
+        motivo: pedido.motivo,
+        criadaEm: diasDeHoje(0),
+        decididaEm: null,
+        justificativa: null,
+      });
     },
     solicitarRetirada: async (_t, id) => {
       await espera();

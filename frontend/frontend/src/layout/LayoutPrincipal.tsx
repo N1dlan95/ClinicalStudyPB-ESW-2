@@ -1,7 +1,9 @@
+import { useRef } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import type { Permissao } from '../features/auth/permissoes'
 import { useAutorizacao } from '../features/auth/useAutorizacao'
 import '../estilos/painel.css'
+import { useRotulosTabela } from './useRotulosTabela'
 
 interface ItemMenu {
   rotulo: string
@@ -27,6 +29,9 @@ export function LayoutPrincipal() {
   const navegar = useNavigate()
   const { nome, rotuloPerfil, pode, sair } = useAutorizacao()
 
+  const conteudo = useRef<HTMLElement>(null)
+  useRotulosTabela(conteudo)
+
   function aoSair() {
     sair()
     navegar('/login', { replace: true })
@@ -37,7 +42,7 @@ export function LayoutPrincipal() {
       <aside className="painel__lateral">
         <div className="marca">
           <span className="marca__icone" aria-hidden="true">
-            ⚗
+            <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d="M1.5 8.5h3l2-5 3 9 2-4h3" /></svg>
           </span>
           <div>
             <strong>ClinicalStudyPB</strong>
@@ -71,7 +76,7 @@ export function LayoutPrincipal() {
         </div>
       </aside>
 
-      <main className="painel__conteudo">
+      <main className="painel__conteudo" ref={conteudo}>
         <Outlet />
       </main>
     </div>

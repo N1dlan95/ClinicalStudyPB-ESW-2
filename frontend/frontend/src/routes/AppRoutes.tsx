@@ -1,4 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { AcoesVisitaPage } from '../features/agenda/AcoesVisitaPage'
+import { AgendaEstudoPage } from '../features/agenda/AgendaEstudoPage'
+import { AgendamentoVisitaFormPage } from '../features/agenda/AgendamentoVisitaFormPage'
 import { LoginPage } from '../features/auth/LoginPage'
 import { ExigePermissao, RotaProtegida } from '../features/auth/RotaProtegida'
 import { useAutorizacao } from '../features/auth/useAutorizacao'
@@ -14,6 +17,11 @@ import { VisitasPrevistasPage } from '../features/estudos/VisitasPrevistasPage'
 import { UsuarioFormPage } from '../features/usuarios/UsuarioFormPage'
 import { UsuariosListaPage } from '../features/usuarios/UsuariosListaPage'
 import { LayoutPrincipal } from '../layout/LayoutPrincipal'
+import { HistoricoParticipantePage } from '../features/historico/HistoricoParticipantePage'
+import { PainelEstudoPage } from '../features/painel/PainelEstudoPage'
+import { SolicitacoesEstudoPage } from '../features/solicitacoes/SolicitacoesEstudoPage'
+import { ResultadosVisitaPage } from '../features/visitas/ResultadosVisitaPage'
+import { RelatorioEstudoPage } from '../features/relatorio/RelatorioEstudoPage'
 
 // Quem já está logado não precisa ver a tela de login de novo
 function RotaLogin() {
@@ -84,6 +92,55 @@ export function AppRoutes() {
             }
           />
           <Route
+            path="/estudos/:id/painel"
+            element={
+              <ExigePermissao permissao="verPainel">
+                <PainelEstudoPage />
+              </ExigePermissao>
+            }
+          />
+          <Route
+            path="/estudos/:id/agenda"
+            element={
+              <ExigePermissao permissao="verEstudos">
+                <AgendaEstudoPage />
+              </ExigePermissao>
+            }
+          />
+          <Route
+            path="/estudos/:id/agenda/novo"
+            element={
+              // Agendar é só do coordenador (a API recusa os outros perfis com 403)
+              <ExigePermissao permissao="gerenciarVisitas">
+                <AgendamentoVisitaFormPage />
+              </ExigePermissao>
+            }
+          />
+          <Route
+            path="/estudos/:id/agenda/:visitaId/acoes"
+            element={
+              <ExigePermissao permissao="gerenciarVisitas">
+                <AcoesVisitaPage />
+              </ExigePermissao>
+            }
+          />
+          <Route
+            path="/estudos/:id/relatorio"
+            element={
+              <ExigePermissao permissao="verRelatorio">
+                <RelatorioEstudoPage />
+              </ExigePermissao>
+            }
+          />
+          <Route
+            path="/estudos/:estudoId/visitas/:visitaId/resultados"
+            element={
+              <ExigePermissao permissao="verAcompanhamento">
+                <ResultadosVisitaPage />
+              </ExigePermissao>
+            }
+          />
+          <Route
             path="/estudos/:estudoId/candidatos"
             element={
               <ExigePermissao permissao="gerenciarCandidatos">
@@ -120,6 +177,22 @@ export function AppRoutes() {
             element={
               <ExigePermissao permissao="gerenciarCandidatos">
                 <CandidatoFormPage />
+              </ExigePermissao>
+            }
+          />
+          <Route
+            path="/estudos/:estudoId/candidatos/:id/historico"
+            element={
+              <ExigePermissao permissao="verAcompanhamento">
+                <HistoricoParticipantePage />
+              </ExigePermissao>
+            }
+          />
+          <Route
+            path="/estudos/:estudoId/solicitacoes"
+            element={
+              <ExigePermissao permissao="decidirSolicitacoes">
+                <SolicitacoesEstudoPage />
               </ExigePermissao>
             }
           />

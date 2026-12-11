@@ -51,6 +51,7 @@ export function LoginForm({ onSubmit }: LoginFormProps) {
         value={email}
         onChangeText={setEmail}
         placeholder="seu@email.com"
+        placeholderTextColor={colors.textMuted}
         keyboardType="email-address"
         autoCapitalize="none"
         autoCorrect={false}
@@ -73,6 +74,7 @@ export function LoginForm({ onSubmit }: LoginFormProps) {
         value={senha}
         onChangeText={setSenha}
         placeholder="Sua senha"
+        placeholderTextColor={colors.textMuted}
         secureTextEntry
         autoCapitalize="none"
         autoComplete="password"
@@ -106,7 +108,7 @@ const styles = StyleSheet.create({
     height: 48,
     borderWidth: 1,
     borderColor: colors.border,
-    borderRadius: 8,
+    borderRadius: 6,
     paddingHorizontal: 12,
     fontSize: 16,
     backgroundColor: colors.surface,
@@ -118,7 +120,7 @@ const styles = StyleSheet.create({
   alertaTexto: { color: colors.error, fontSize: 14 },
   botao: {
     height: 48,
-    borderRadius: 8,
+    borderRadius: 6,
     backgroundColor: colors.primary,
     alignItems: 'center',
     justifyContent: 'center',

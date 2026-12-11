@@ -1,0 +1,57 @@
+# T-133: o participante entra, vê as visitas, confirma presença e pede reagendamento (RF02, RF18 e RF19).
+# Roda no Maestro, com o app aberto pelo Expo Go. Precisa do banco recém-criado, com os dados de demonstração.
+# Como rodar: seção "Teste E2E" do mobile/README.md.
+appId: host.exp.exponent
+env:
+  EXPO_URL: exp://10.0.2.2:8081
+---
+- startRecording: fluxo-participante
+- stopApp
+- openLink: ${EXPO_URL}
+- extendedWaitUntil:
+    visible: 'Acesso do participante'
+    timeout: 90000
+
+# Login
+- tapOn: 'seu@email.com'
+- inputText: 'participante@clinicalstudypb.test'
+- tapOn: 'Sua senha'
+- inputText: 'Senha@123'
+- hideKeyboard
+- tapOn: 'Entrar'
+
+# Visitas
+- extendedWaitUntil:
+    visible: 'Visitas'
+    timeout: 30000
+- tapOn: 'Visitas'
+- assertVisible: 'Próximas visitas'
+- takeScreenshot: 01-visitas
+
+# Confirmar presença na primeira visita agendada
+- tapOn:
+    text: 'Confirmar presença'
+    index: 0
+- assertVisible: 'Presença confirmada'
+- takeScreenshot: 02-presenca-confirmada
+
+# Pedir reagendamento (a primeira visita da demonstração já tem um pedido; o botão é o da visita seguinte)
+- scrollUntilVisible:
+    element: 'Solicitar reagendamento'
+- tapOn: 'Solicitar reagendamento'
+- scrollUntilVisible:
+    element: 'Enviar pedido'
+- tapOn: 'Nova data.*'
+- inputText: '31/12/2027'
+- tapOn: 'Motivo do pedido'
+- inputText: 'Compromisso no dia da visita'
+- hideKeyboard
+- scrollUntilVisible:
+    element: 'Enviar pedido'
+- tapOn: 'Enviar pedido'
+- extendedWaitUntil:
+    notVisible: 'Enviar pedido'
+    timeout: 30000
+- assertVisible: 'Reagendamento solicitado.*'
+- takeScreenshot: 03-reagendamento-solicitado
+- stopRecording

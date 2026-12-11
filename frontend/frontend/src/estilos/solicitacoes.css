@@ -1,0 +1,4 @@
+/* Solicitações do participante (T-119, RF19 e RF20). Filtros e estados reaproveitam o agenda.css. */
+
+
+.solicitacoes__motivo { max-width: 260px; white-space: normal; line-height: 1.4; }

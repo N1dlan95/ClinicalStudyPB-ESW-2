@@ -1,5 +1,5 @@
-import { isAxiosError } from 'axios'
 import { api } from '../../services/api'
+import { ErroComCampos, lerErroHttp, criarChamada, errosPorCampo } from '../../services/erroApi'
 import type {
   Avaliacao,
   AvaliacaoEntrada,
@@ -21,27 +21,10 @@ interface Pagina<T> {
   totalPages: number
 }
 
-interface ErroApi {
-  codigo?: string
-  mensagem?: string
-  detalhes?: { campo?: string; mensagem?: string }[]
-}
-
 const TAMANHO_PAGINA = 100
 
 // Erro da API traduzido para a tela: mensagem geral + erros por campo do formulário
-export class ErroCandidatoApi extends Error {
-  readonly status: number | null
-  readonly codigo: string | null
-  readonly errosCampos: ErrosCandidato
-
-  constructor(mensagem: string, status: number | null, codigo: string | null, errosCampos: ErrosCandidato) {
-    super(mensagem)
-    this.status = status
-    this.codigo = codigo
-    this.errosCampos = errosCampos
-  }
-}
+export class ErroCandidatoApi extends ErroComCampos<ErrosCandidato> {}
 
 const CAMPOS: CampoCandidato[] = ['nome', 'email', 'telefone', 'dataNascimento']
 
@@ -62,14 +45,10 @@ function mensagemPorStatus(status: number | null): string {
 
 export function traduzirErro(erro: unknown): ErroCandidatoApi {
   if (erro instanceof ErroCandidatoApi) return erro
-  if (!isAxiosError(erro)) return new ErroCandidatoApi(mensagemPorStatus(null), null, null, {})
-  const status = erro.response?.status ?? null
-  const corpo = (erro.response?.data ?? {}) as ErroApi
-  const errosCampos: ErrosCandidato = {}
-  for (const d of corpo.detalhes ?? []) {
-    const campo = CAMPOS.find((c) => c === d.campo)
-    if (campo && d.mensagem && !errosCampos[campo]) errosCampos[campo] = d.mensagem
-  }
+  const http = lerErroHttp(erro)
+  if (!http) return new ErroCandidatoApi(mensagemPorStatus(null), null, null, {})
+  const { status, corpo } = http
+  const errosCampos: ErrosCandidato = errosPorCampo(corpo.detalhes, (nome) => CAMPOS.find((c) => c === nome))
   // E-mail repetido no mesmo estudo (regra da task 3558): aparece no próprio campo
   if (status === 409 && corpo.codigo?.includes('EMAIL') && !errosCampos.email) {
     errosCampos.email = corpo.mensagem ?? 'Este e-mail já está cadastrado neste estudo.'
@@ -78,13 +57,7 @@ export function traduzirErro(erro: unknown): ErroCandidatoApi {
   return new ErroCandidatoApi(mensagem, status, corpo.codigo ?? null, errosCampos)
 }
 
-async function chamar<T>(requisicao: () => Promise<{ data: T }>): Promise<T> {
-  try {
-    return (await requisicao()).data
-  } catch (erro) {
-    throw traduzirErro(erro)
-  }
-}
+const chamar = criarChamada(traduzirErro)
 
 const rota = (estudoId: number) => `/estudos/${estudoId}/candidatos`
 

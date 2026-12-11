@@ -7,6 +7,9 @@ import type { Estudo } from '../estudos/tipos'
 import { CandidatoFormPage } from './CandidatoFormPage'
 import { ErroCandidatoApi, atualizarCandidato, buscarCandidato, criarCandidato } from './candidatosService'
 
+// Digita sem esperar um timer por tecla: na suíte completa, em paralelo, o teste estourava os 5 s (PR #88)
+const SEM_ATRASO = { delay: null }
+
 vi.mock('../estudos/estudosService', () => ({ buscarEstudo: vi.fn() }))
 vi.mock('./candidatosService', async (importOriginal) => {
   const original = await importOriginal<typeof import('./candidatosService')>()
@@ -38,10 +41,10 @@ function renderizar(rota = '/estudos/7/candidatos/novo') {
 }
 
 async function preencher() {
-  await userEvent.type(await screen.findByLabelText(/Nome completo/), 'Maria Souza')
-  await userEvent.type(screen.getByLabelText(/Data de nascimento/), '14031988')
-  await userEvent.type(screen.getByLabelText(/E-mail/), 'maria.souza@exemplo.test')
-  await userEvent.type(screen.getByLabelText(/Telefone/), '83999990000')
+  await userEvent.type(await screen.findByLabelText(/Nome completo/), 'Maria Souza', SEM_ATRASO)
+  await userEvent.type(screen.getByLabelText(/Data de nascimento/), '14031988', SEM_ATRASO)
+  await userEvent.type(screen.getByLabelText(/E-mail/), 'maria.souza@exemplo.test', SEM_ATRASO)
+  await userEvent.type(screen.getByLabelText(/Telefone/), '83999990000', SEM_ATRASO)
 }
 
 beforeEach(() => {

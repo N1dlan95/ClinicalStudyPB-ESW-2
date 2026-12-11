@@ -12,7 +12,7 @@ import { bloqueioInclusao, mensagemErroInclusao } from './inclusao'
 import { dataConsentimento } from './consentimento'
 import { ROTULO_STATUS_CANDIDATO, type Candidato, type StatusCandidato } from './tipos'
 
-const FILTROS: (StatusCandidato | 'TODOS')[] = ['TODOS', 'CADASTRADO', 'ELEGIVEL', 'INELEGIVEL', 'INCLUIDO']
+const FILTROS: (StatusCandidato | 'TODOS')[] = ['TODOS', 'CADASTRADO', 'ELEGIVEL', 'INELEGIVEL', 'INCLUIDO', 'RETIRADO']
 
 export function CandidatosListaPage() {
   const { estudoId } = useParams<{ estudoId: string }>()
@@ -111,15 +111,23 @@ export function CandidatosListaPage() {
           <h1>Candidatos</h1>
           <p className="pagina__subtitulo">Cadastro e acompanhamento dos candidatos do estudo.</p>
         </div>
-        {emRecrutamento ? (
-          <Link to={`/estudos/${idEstudo}/candidatos/novo`} className="botao botao--primario">
-            + Novo candidato
+        <div className="formulario__acoes">
+          <Link to={`/estudos/${idEstudo}/agenda`} className="botao botao--contorno">
+            Agenda do estudo
           </Link>
-        ) : (
-          <button type="button" className="botao botao--primario" disabled>
-            + Novo candidato
-          </button>
-        )}
+          <Link to={`/estudos/${idEstudo}/solicitacoes`} className="botao botao--contorno">
+            Solicitações
+          </Link>
+          {emRecrutamento ? (
+            <Link to={`/estudos/${idEstudo}/candidatos/novo`} className="botao botao--primario">
+              + Novo candidato
+            </Link>
+          ) : (
+            <button type="button" className="botao botao--primario" disabled>
+              + Novo candidato
+            </button>
+          )}
+        </div>
       </div>
 
       {estudo && (
@@ -140,7 +148,7 @@ export function CandidatosListaPage() {
 
       {estudo && !emRecrutamento && (
         <div className="aviso aviso--atencao" role="status">
-          <strong>Estudo fora de recrutamento.</strong> O estudo está em {ROTULO_ESTADO[estudo.estado]}. O
+          <strong>Estudo fora de recrutamento.</strong> O estudo está na fase {ROTULO_ESTADO[estudo.estado]}. O
           cadastro de candidatos só fica liberado quando o estudo estiver em Recrutamento.
         </div>
       )}
@@ -233,6 +241,19 @@ export function CandidatosListaPage() {
                       <Link to={`/estudos/${idEstudo}/candidatos/${c.id}/avaliacao`} className="link">
                         Avaliar
                       </Link>
+                      {(c.status === 'INCLUIDO' || c.status === 'RETIRADO') && (
+                        <Link to={`/estudos/${idEstudo}/candidatos/${c.id}/historico`} className="link">
+                          Histórico
+                        </Link>
+                      )}                      
+                      {c.status === 'INCLUIDO' && (
+                        <Link
+                          to={`/estudos/${idEstudo}/agenda/novo?participanteId=${c.id}`}
+                          className="link"
+                        >
+                          Agendar visita
+                        </Link>
+                      )}
                       {/* "Incluir" aparece para quem já pode ser incluído; com vagas esgotadas fica desabilitado */}
                       {(() => {
                         const bloqueio = bloqueioInclusao(c, estudo, ocupadas)

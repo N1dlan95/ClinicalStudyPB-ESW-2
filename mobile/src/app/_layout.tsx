@@ -5,7 +5,7 @@ import { AuthProvider } from '../features/auth/AuthContext';
 export default function RootLayout() {
   return (
     <AuthProvider>
-      <StatusBar style="dark" />
+      <StatusBar style="light" />
       <Stack screenOptions={{ headerShown: false }} />
     </AuthProvider>
   );

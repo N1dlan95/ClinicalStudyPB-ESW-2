@@ -34,6 +34,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "test": "jest",
+    "test:coverage": "jest --coverage",
     "typecheck": "tsc --noEmit"
   },
   "private": true,
@@ -42,6 +43,17 @@
     "setupFiles": [
       "<rootDir>/jest.setup.tsx"
     ],
-    "testTimeout": 15000
+    "testTimeout": 15000,
+    "collectCoverageFrom": [
+      "src/**/*.{ts,tsx}",
+      "!src/**/__tests__/**",
+      "!src/**/__fixtures__/**",
+      "!src/**/types.ts"
+    ],
+    "coverageThreshold": {
+      "global": {
+        "lines": 80
+      }
+    }
   }
 }

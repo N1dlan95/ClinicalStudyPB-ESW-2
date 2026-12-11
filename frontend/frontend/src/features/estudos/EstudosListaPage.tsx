@@ -113,9 +113,27 @@ export function EstudosListaPage() {
                 </td>
                 <td className="tabela__acao">
                   <span className="formulario__acoes" style={{ justifyContent: 'flex-end' }}>
+                    {pode('verPainel') && (
+                      <Link to={`/estudos/${estudo.id}/painel`} className="link">
+                        Painel
+                      </Link>
+                    )}
                     {pode('gerenciarCandidatos') && (
                       <Link to={`/estudos/${estudo.id}/candidatos`} className="link">
                         Candidatos
+                      </Link>
+                    )}
+                    <Link to={`/estudos/${estudo.id}/agenda`} className="link">
+                      Agenda
+                    </Link>
+                    {pode('decidirSolicitacoes') && (
+                      <Link to={`/estudos/${estudo.id}/solicitacoes`} className="link">
+                        Solicitações
+                      </Link>
+                    )}
+                    {pode('verRelatorio') && (
+                      <Link to={`/estudos/${estudo.id}/relatorio`} className="link">
+                        Relatório
                       </Link>
                     )}
                     {pode('editarEstudos') && (

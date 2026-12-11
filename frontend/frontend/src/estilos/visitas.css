@@ -1,0 +1,5 @@
+/* Visitas e resultados (Release 2). Usa as variáveis e classes de painel.css, estudos.css e candidatos.css. */
+
+/* Resultado e observação lado a lado; em tela estreita, um embaixo do outro */
+.resultado__campos { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+.tabela__suave { color: var(--texto-suave); }

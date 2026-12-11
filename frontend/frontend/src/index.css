@@ -1,6 +1,28 @@
+/* Base visual do ClinicalStudyPB: cores e selos usados por todas as telas */
 :root {
-  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
-  color: #2b2328;
+  /* Petróleo: a cor do sistema (ambiente de pesquisa clínica). Os cinzas são frios para combinar. */
+  --primaria: #0f5468;
+  --primaria-escura: #0a3c4b;
+  --primaria-suave: #e8f1f3;
+  --destaque: #0f5468;
+  --destaque-escuro: #0a3c4b;
+  --fundo: #f5f7f8;
+  --borda: #dde3e6;
+  --texto: #17232b;
+  --texto-suave: #5b6b75;
+  --lateral: #0c2d38;
+
+  /* Cores de situação: só aparecem quando informam algo */
+  --sucesso: #2f7d5b;
+  --atencao: #b7791f;
+  --atencao-fundo: #fdf6e7;
+  --erro: #a8322a;
+  --erro-fundo: #fbeeec;
+  --neutro: #8a979f;
+
+  font-family: 'Segoe UI', system-ui, Roboto, sans-serif;
+  font-variant-numeric: tabular-nums;
+  color: var(--texto);
   background: #fff;
   -webkit-font-smoothing: antialiased;
 }
@@ -14,3 +36,60 @@
 body {
   margin: 0;
 }
+
+:focus-visible {
+  outline: 2px solid var(--primaria);
+  outline-offset: 2px;
+}
+
+/* Situação: texto neutro com um ponto de cor, no lugar das etiquetas coloridas */
+.selo {
+  --selo-cor: var(--neutro);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--texto);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.selo::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--selo-cor);
+}
+
+.selo--recrutamento,
+.selo--visita-agendada,
+.selo--candidato-elegivel,
+.selo--solicitacao-reagendamento { --selo-cor: var(--primaria); }
+
+.selo--execucao,
+.selo--visita-realizada,
+.selo--candidato-incluido,
+.selo--solicitacao-aprovada,
+.selo--ativo,
+.selo--inclusao { --selo-cor: var(--sucesso); }
+
+.selo--planejamento,
+.selo--visita-ausente,
+.selo--solicitacao-pendente,
+.selo--fora-janela { --selo-cor: var(--atencao); }
+
+.selo--visita-cancelada,
+.selo--candidato-inelegivel,
+.selo--candidato-retirado,
+.selo--solicitacao-recusada,
+.selo--solicitacao-retirada,
+.selo--exclusao { --selo-cor: var(--erro); }
+
+/* Informações que não são situação: só texto */
+.selo--dia,
+.selo--janela,
+.selo--conta { color: var(--texto-suave); }
+.selo--dia::before,
+.selo--janela::before,
+.selo--conta::before { display: none; }
+.selo--fora-janela { margin-left: 8px; }

@@ -129,14 +129,15 @@ describe('RF20: pedido de retirada', () => {
     return user;
   }
 
-  it('envia o pedido depois da confirmação', async () => {
-    const solicitar = jest.fn().mockResolvedValue({ ...estudoIncluido, retiradaSolicitada: true });
+  it('envia o pedido com motivo depois da confirmação', async () => {
+    const solicitar = jest.fn().mockResolvedValue(undefined);
     await renderizar(solicitar);
 
     const user = await abrirConfirmacao();
+    await user.type(screen.getByLabelText('Motivo da retirada'), 'Indisponibilidade de agenda');
     await user.press(screen.getByRole('button', { name: 'Confirmar retirada' }));
 
-    expect(solicitar).toHaveBeenCalledWith('jwt', estudoIncluido.id);
+    expect(solicitar).toHaveBeenCalledWith('jwt', estudoIncluido.id, { motivo: 'Indisponibilidade de agenda' });
     expect(await screen.findByText('Solicitação de retirada enviada à coordenação.')).toBeOnTheScreen();
   });
 
@@ -155,6 +156,7 @@ describe('RF20: pedido de retirada', () => {
     await renderizar(jest.fn().mockRejectedValue(new Error('Falha no envio')));
 
     const user = await abrirConfirmacao();
+    await user.type(screen.getByLabelText('Motivo da retirada'), 'Motivo');
     await user.press(screen.getByRole('button', { name: 'Confirmar retirada' }));
 
     expect(await screen.findByText('Falha no envio')).toBeOnTheScreen();

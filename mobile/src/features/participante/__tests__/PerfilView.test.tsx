@@ -13,14 +13,14 @@ describe('<PerfilView />', () => {
     expect(screen.getByText('PP')).toBeOnTheScreen();
   });
 
-  it('não mostra o pedido de retirada nem busca os estudos (RF20 na Sprint 4)', async () => {
+  it('mostra a seção de participação com opção de retirada para estudos ativos (RF20)', async () => {
     const servico = criarServico();
     await render(<PerfilView servico={servico} token="jwt" usuario={usuario} onSair={jest.fn()} />);
     await screen.findByText('Paula Participante');
 
-    expect(screen.queryByRole('button', { name: 'Solicitar retirada do estudo' })).not.toBeOnTheScreen();
-    expect(screen.queryByText('Participação')).not.toBeOnTheScreen();
-    expect(servico.listarEstudos).not.toHaveBeenCalled();
+    expect(screen.getByText('Participação')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Solicitar retirada do estudo' })).toBeOnTheScreen();
+    expect(servico.listarEstudos).toHaveBeenCalledWith('jwt');
   });
 
   it('encerra a sessão ao tocar em Sair (RF02)', async () => {

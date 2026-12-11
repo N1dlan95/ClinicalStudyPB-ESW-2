@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { Botao } from '../../components/Botao';
 import { Cabecalho } from '../../components/Cabecalho';
 import { Card } from '../../components/Card';
@@ -60,9 +60,11 @@ export function PerfilView({ servico, token, usuario, onSair }: Props) {
           <CardRetirada
             key={estudo.id}
             estudo={estudo}
-            onSolicitar={async () => {
-              const atualizado = await servico.solicitarRetirada(token, estudo.id);
-              setDados((atual) => (atual ?? []).map((e) => (e.id === atualizado.id ? atualizado : e)));
+            onSolicitar={async (motivo) => {
+              await servico.solicitarRetirada(token, estudo.id, { motivo });
+              setDados((atual) =>
+                (atual ?? []).map((e) => (e.id === estudo.id ? { ...e, retiradaSolicitada: true } : e)),
+              );
             }}
           />
         ))}
@@ -75,17 +77,29 @@ export function PerfilView({ servico, token, usuario, onSair }: Props) {
   );
 }
 
-function CardRetirada({ estudo, onSolicitar }: { estudo: EstudoParticipante; onSolicitar: () => Promise<void> }) {
+function CardRetirada({
+  estudo,
+  onSolicitar,
+}: {
+  estudo: EstudoParticipante;
+  onSolicitar: (motivo: string) => Promise<void>;
+}) {
   const [confirmando, setConfirmando] = useState(false);
+  const [motivo, setMotivo] = useState('');
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
 
   async function confirmar() {
+    if (!motivo.trim()) {
+      setErro('Informe o motivo da retirada.');
+      return;
+    }
     setEnviando(true);
     setErro(null);
     try {
-      await onSolicitar();
+      await onSolicitar(motivo.trim());
       setConfirmando(false);
+      setMotivo('');
     } catch (e) {
       setErro(e instanceof Error ? e.message : 'Não foi possível enviar a solicitação.');
     } finally {
@@ -111,8 +125,22 @@ function CardRetirada({ estudo, onSolicitar }: { estudo: EstudoParticipante; onS
       ) : confirmando ? (
         <View style={styles.confirmacao}>
           <Text style={styles.confirmacaoTexto}>
-            Confirma a solicitação de retirada? A coordenação do estudo será avisada.
+            Confirma a solicitação de retirada? Ao aprovar, a coordenação cancelará suas visitas futuras e liberará sua vaga.
           </Text>
+          <TextInput
+            style={styles.campo}
+            accessibilityLabel="Motivo da retirada"
+            placeholder="Informe o motivo da retirada"
+            placeholderTextColor={colors.textMuted}
+            multiline
+            maxLength={500}
+            value={motivo}
+            onChangeText={(t) => {
+              setMotivo(t);
+              setErro(null);
+            }}
+            editable={!enviando}
+          />
           <View style={styles.linha}>
             <Botao titulo="Cancelar" variante="neutro" onPress={() => setConfirmando(false)} desabilitado={enviando} flex />
             <Botao titulo="Confirmar retirada" variante="perigoSolido" onPress={confirmar} carregando={enviando} flex />
@@ -139,6 +167,15 @@ const styles = StyleSheet.create({
   sucesso: { fontSize: 14, fontWeight: '600', color: colors.success, backgroundColor: colors.successBackground, borderRadius: 8, padding: 10 },
   confirmacao: { backgroundColor: colors.warningBackground, borderRadius: 8, padding: 12, gap: 10 },
   confirmacaoTexto: { fontSize: 14, color: colors.warningStrong },
+  campo: {
+    borderWidth: 1,
+    borderColor: colors.border,
+    borderRadius: 8,
+    padding: 10,
+    fontSize: 14,
+    color: colors.text,
+    backgroundColor: colors.surface,
+  },
   linha: { flexDirection: 'row', gap: 8 },
   sair: { marginTop: 'auto' },
 });

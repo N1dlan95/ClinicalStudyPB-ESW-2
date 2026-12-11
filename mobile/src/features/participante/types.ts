@@ -51,6 +51,11 @@ export interface PedidoReagendamento {
   motivo: string;
 }
 
+/** Corpo de POST /api/participantes/me/estudos/{id}/retirada (RF20). */
+export interface PedidoRetirada {
+  motivo: string;
+}
+
 export type StatusSolicitacao = 'PENDENTE' | 'APROVADA' | 'RECUSADA';
 
 /** Item de GET /api/participantes/me/solicitacoes filtrado para REAGENDAMENTO (RF19). */

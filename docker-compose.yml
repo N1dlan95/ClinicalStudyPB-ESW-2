@@ -24,7 +24,7 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-clinical_dev}
       JWT_SECRET: ${JWT_SECRET:-clinicalstudypb-segredo-de-desenvolvimento-nao-usar-em-producao}
       JWT_EXPIRACAO: ${JWT_EXPIRACAO:-8h}
-      CORS_ORIGENS: ${CORS_ORIGENS:-http://localhost:3000}
+      CORS_ORIGENS: ${CORS_ORIGENS:-http://localhost:3000,http://localhost:8081}
     depends_on:
       database:
         condition: service_healthy

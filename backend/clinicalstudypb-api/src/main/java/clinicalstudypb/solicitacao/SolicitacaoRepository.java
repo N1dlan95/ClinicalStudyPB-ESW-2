@@ -33,4 +33,7 @@ public interface SolicitacaoRepository extends JpaRepository<Solicitacao, Long> 
 
 	boolean existsByParticipanteIdAndTipoAndStatus(Long candidatoId, TipoSolicitacao tipo, StatusSolicitacao status);
 
+	// RF21 (T-123): pedidos do estudo aguardando decisão, para o painel
+	long countByParticipanteEstudoIdAndStatus(Long estudoId, StatusSolicitacao status);
+
 }

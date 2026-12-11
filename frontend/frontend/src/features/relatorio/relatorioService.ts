@@ -1,24 +1,10 @@
-import { isAxiosError } from 'axios'
 import { api } from '../../services/api'
+import { ErroServidor, lerErroHttp } from '../../services/erroApi'
 import type { RelatorioEstudo } from './tipos'
 
 // Integração com o relatório do estudo (RF22). Backend: T-126, GET /estudos/{id}/relatorio.
 
-interface ErroApi {
-  codigo?: string
-  mensagem?: string
-}
-
-export class ErroRelatorioApi extends Error {
-  readonly status: number | null
-  readonly codigo: string | null
-
-  constructor(mensagem: string, status: number | null, codigo: string | null) {
-    super(mensagem)
-    this.status = status
-    this.codigo = codigo
-  }
-}
+export class ErroRelatorioApi extends ErroServidor {}
 
 function mensagemPorStatus(status: number | null): string {
   switch (status) {
@@ -33,9 +19,9 @@ function mensagemPorStatus(status: number | null): string {
 
 export function traduzirErro(erro: unknown): ErroRelatorioApi {
   if (erro instanceof ErroRelatorioApi) return erro
-  if (!isAxiosError(erro)) return new ErroRelatorioApi(mensagemPorStatus(null), null, null)
-  const status = erro.response?.status ?? null
-  const corpo = (erro.response?.data ?? {}) as ErroApi
+  const http = lerErroHttp(erro)
+  if (!http) return new ErroRelatorioApi(mensagemPorStatus(null), null, null)
+  const { status, corpo } = http
   // 403 e 404 têm texto próprio da tela; nos demais vale a mensagem da API, quando houver
   const mensagem =
     status === 403 || status === 404 ? mensagemPorStatus(status) : (corpo.mensagem ?? mensagemPorStatus(status))

@@ -9,21 +9,29 @@ Casos de erro cobertos: inclusão bloqueada sem consentimento e inclusão bloque
 
 O mesmo cenário acompanha o participante incluído: confere o diálogo de acesso, agenda uma visita para alguns minutos depois, registra a realização e os resultados, valida o histórico e registra a retirada com liberação da vaga.
 
+**Aprovação de solicitação (RF19, T-132):** o participante pede o reagendamento de uma segunda visita e o coordenador aprova na tela de Solicitações; o teste confere que a visita passou para a data pedida. A visita futura e o pedido são criados pela API, porque o pedido é feito pelo aplicativo móvel.
+
 ## Como rodar
 
-Com o ambiente no ar pelo Docker Compose (banco, backend e frontend), na raiz do repositório:
-
-```bash
-docker compose up -d --build
-```
-
-Depois, na pasta `e2e`:
+Com o Docker em execução, na pasta `e2e`:
 
 ```bash
 npm install
-npx playwright install chromium
-npm test
+npm run local
 ```
+
+O comando sobe banco, backend e frontend com o Docker Compose, espera a aplicação responder, instala o Chromium do Playwright e roda o teste. O ambiente continua no ar; para parar, use `docker compose down` na raiz.
+
+Se a porta 5432 já estiver em uso (PostgreSQL instalado na máquina), escolha outra antes:
+
+```powershell
+$env:DB_PORT = '55432'
+npm run local
+```
+
+Com o ambiente já no ar, `npm test` roda só o teste.
+
+**Sem Docker:** com o backend (porta 8080) e o Vite (`npm run dev`) rodando direto na máquina, defina `$env:E2E_BASE_URL = 'http://localhost:5173'` antes do `npm test`. O backend precisa estar em UTC, o mesmo fuso do navegador do teste: antes de subi-lo, defina `$env:JAVA_TOOL_OPTIONS = '-Duser.timezone=UTC'`.
 
 Para ver o navegador durante o teste, use `npm run test:headed`.
 

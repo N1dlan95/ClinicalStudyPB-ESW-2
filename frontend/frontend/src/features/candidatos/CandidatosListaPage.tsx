@@ -148,7 +148,7 @@ export function CandidatosListaPage() {
 
       {estudo && !emRecrutamento && (
         <div className="aviso aviso--atencao" role="status">
-          <strong>Estudo fora de recrutamento.</strong> O estudo está em {ROTULO_ESTADO[estudo.estado]}. O
+          <strong>Estudo fora de recrutamento.</strong> O estudo está na fase {ROTULO_ESTADO[estudo.estado]}. O
           cadastro de candidatos só fica liberado quando o estudo estiver em Recrutamento.
         </div>
       )}

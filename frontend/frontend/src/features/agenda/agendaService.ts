@@ -6,8 +6,8 @@
 // A API devolve a visita com participante (candidatoId e nome), visita prevista (id, ordem e nome), data e hora e a
 // janela já calculada. O e-mail e a situação do participante e o dia previsto da visita vêm da lista de candidatos
 // e da lista de visitas previstas, quando o perfil pode consultá-las; sem elas, a tela mostra o que a API trouxe.
-import { isAxiosError } from 'axios'
 import { api } from '../../services/api'
+import { ErroComCampos, lerErroHttp, criarChamada, errosPorCampo } from '../../services/erroApi'
 import { listarCandidatos } from '../candidatos/candidatosService'
 import type { Candidato } from '../candidatos/tipos'
 import { listarVisitasPrevistas } from '../estudos/estudosService'
@@ -21,13 +21,6 @@ import type {
   VisitaAgendada,
 } from './tipos'
 import { diferencaDiasIso, somarDiasIso } from './validacao'
-
-interface ErroApi {
-  status?: number
-  codigo?: string
-  mensagem?: string
-  detalhes?: { campo?: string; mensagem?: string }[]
-}
 
 // Formato da API (VisitaResponse no backend, VisitaResposta no openapi.yaml)
 export interface VisitaApi {
@@ -45,21 +38,14 @@ export interface VisitaApi {
   statusRegistradoPor: string | null
 }
 
-export class ErroAgendaApi extends Error {
-  readonly status: number | null
-  readonly codigo: string | null
-  readonly errosCampos: ErrosAgendamentoVisita
-
+export class ErroAgendaApi extends ErroComCampos<ErrosAgendamentoVisita> {
   constructor(
     mensagem: string,
     status: number | null,
     codigo: string | null,
     errosCampos: ErrosAgendamentoVisita = {},
   ) {
-    super(mensagem)
-    this.status = status
-    this.codigo = codigo
-    this.errosCampos = errosCampos
+    super(mensagem, status, codigo, errosCampos)
   }
 }
 
@@ -95,17 +81,13 @@ function mensagemPorStatus(status: number | null): string {
 
 export function traduzirErro(erro: unknown): ErroAgendaApi {
   if (erro instanceof ErroAgendaApi) return erro
-  if (!isAxiosError(erro)) return new ErroAgendaApi(mensagemPorStatus(null), null, null, {})
-  const status = erro.response?.status ?? null
-  const corpo = (erro.response?.data ?? {}) as ErroApi
-  const errosCampos: ErrosAgendamentoVisita = {}
-
-  for (const d of corpo.detalhes ?? []) {
-    const campo = CAMPOS.find((c) => c === d.campo) ?? (d.campo ? CAMPO_DA_API[d.campo] : undefined)
-    if (campo && d.mensagem && !errosCampos[campo]) {
-      errosCampos[campo] = d.mensagem
-    }
-  }
+  const http = lerErroHttp(erro)
+  if (!http) return new ErroAgendaApi(mensagemPorStatus(null), null, null, {})
+  const { status, corpo } = http
+  const errosCampos: ErrosAgendamentoVisita = errosPorCampo(
+    corpo.detalhes,
+    (nome) => CAMPOS.find((c) => c === nome) ?? CAMPO_DA_API[nome],
+  )
 
   const codigo = corpo.codigo ?? null
   if (codigo === 'VISITA_JA_AGENDADA' && !errosCampos.visitaPrevistaId) {
@@ -125,13 +107,7 @@ export function traduzirErro(erro: unknown): ErroAgendaApi {
   return new ErroAgendaApi(mensagem, status, codigo, errosCampos)
 }
 
-async function chamar<T>(requisicao: () => Promise<{ data: T }>): Promise<T> {
-  try {
-    return (await requisicao()).data
-  } catch (erro) {
-    throw traduzirErro(erro)
-  }
-}
+const chamar = criarChamada(traduzirErro)
 
 // ---------------------------------------------------------------------------
 // Conversão da resposta da API para o formato usado pelas telas da agenda

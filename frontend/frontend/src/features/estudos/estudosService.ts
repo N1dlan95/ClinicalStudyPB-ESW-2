@@ -1,5 +1,6 @@
 import { isAxiosError } from 'axios'
 import { api } from '../../services/api'
+import { ErroComCampos, lerErroHttp, criarChamada, errosPorCampo } from '../../services/erroApi'
 import type { Perfil } from '../auth/tipos'
 import type {
   CampoEstudo,
@@ -31,29 +32,11 @@ interface UsuarioResposta {
   ativo: boolean
 }
 
-interface ErroApi {
-  status?: number
-  codigo?: string
-  mensagem?: string
-  detalhes?: { campo?: string; mensagem?: string }[]
-}
-
 // A tela filtra e conta localmente, então busca tudo de uma vez (a API aceita até 100 por página)
 const TAMANHO_PAGINA = 100
 
 // Erro da API traduzido para a tela: mensagem geral + erros por campo do formulário
-export class ErroEstudoApi extends Error {
-  readonly status: number | null
-  readonly codigo: string | null
-  readonly errosCampos: ErrosEstudo
-
-  constructor(mensagem: string, status: number | null, codigo: string | null, errosCampos: ErrosEstudo) {
-    super(mensagem)
-    this.status = status
-    this.codigo = codigo
-    this.errosCampos = errosCampos
-  }
-}
+export class ErroEstudoApi extends ErroComCampos<ErrosEstudo> {}
 
 // Nome do campo na API -> campo do formulário
 const CAMPO_DA_API: Record<string, CampoEstudo> = {
@@ -82,25 +65,15 @@ function mensagemPorStatus(status: number | null): string {
 
 export function traduzirErro(erro: unknown): ErroEstudoApi {
   if (erro instanceof ErroEstudoApi) return erro
-  if (!isAxiosError(erro)) return new ErroEstudoApi(mensagemPorStatus(null), null, null, {})
-  const status = erro.response?.status ?? null
-  const corpo = (erro.response?.data ?? {}) as ErroApi
-  const errosCampos: ErrosEstudo = {}
-  for (const detalhe of corpo.detalhes ?? []) {
-    const campo = detalhe.campo ? CAMPO_DA_API[detalhe.campo] : undefined
-    if (campo && detalhe.mensagem && !errosCampos[campo]) errosCampos[campo] = detalhe.mensagem
-  }
+  const http = lerErroHttp(erro)
+  if (!http) return new ErroEstudoApi(mensagemPorStatus(null), null, null, {})
+  const { status, corpo } = http
+  const errosCampos: ErrosEstudo = errosPorCampo(corpo.detalhes, (nome) => CAMPO_DA_API[nome])
   const mensagem = status === 400 || !corpo.mensagem ? mensagemPorStatus(status) : corpo.mensagem
   return new ErroEstudoApi(mensagem, status, corpo.codigo ?? null, errosCampos)
 }
 
-async function chamar<T>(requisicao: () => Promise<{ data: T }>): Promise<T> {
-  try {
-    return (await requisicao()).data
-  } catch (erro) {
-    throw traduzirErro(erro)
-  }
-}
+const chamar = criarChamada(traduzirErro)
 
 // ---------------------------------------------------------------------------
 // Funções usadas pelas telas

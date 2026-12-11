@@ -1,24 +1,10 @@
-import { isAxiosError } from 'axios'
 import { api } from '../../services/api'
+import { ErroServidor, lerErroHttp, criarChamada } from '../../services/erroApi'
 import type { ResultadosEntrada, ResultadosVisita, Visita } from './tipos'
 
 // Integração com a API de visitas e resultados (RF14, task 3763 do backend)
 
-interface ErroApi {
-  codigo?: string
-  mensagem?: string
-}
-
-export class ErroVisitaApi extends Error {
-  readonly status: number | null
-  readonly codigo: string | null
-
-  constructor(mensagem: string, status: number | null, codigo: string | null) {
-    super(mensagem)
-    this.status = status
-    this.codigo = codigo
-  }
-}
+export class ErroVisitaApi extends ErroServidor {}
 
 // Mensagens por código de erro da API (Erro.codigo). O que não estiver aqui usa a mensagem da API.
 const MENSAGEM_POR_CODIGO: Record<string, string> = {
@@ -47,22 +33,16 @@ function mensagemPorStatus(status: number | null): string {
 
 export function traduzirErro(erro: unknown): ErroVisitaApi {
   if (erro instanceof ErroVisitaApi) return erro
-  if (!isAxiosError(erro)) return new ErroVisitaApi(mensagemPorStatus(null), null, null)
-  const status = erro.response?.status ?? null
-  const corpo = (erro.response?.data ?? {}) as ErroApi
+  const http = lerErroHttp(erro)
+  if (!http) return new ErroVisitaApi(mensagemPorStatus(null), null, null)
+  const { status, corpo } = http
   const codigo = corpo.codigo ?? null
   const mensagem =
     (codigo && MENSAGEM_POR_CODIGO[codigo]) || (status !== 400 && corpo.mensagem) || mensagemPorStatus(status)
   return new ErroVisitaApi(mensagem, status, codigo)
 }
 
-async function chamar<T>(requisicao: () => Promise<{ data: T }>): Promise<T> {
-  try {
-    return (await requisicao()).data
-  } catch (erro) {
-    throw traduzirErro(erro)
-  }
-}
+const chamar = criarChamada(traduzirErro)
 
 // ---------------------------------------------------------------------------
 // Funções usadas pelas telas

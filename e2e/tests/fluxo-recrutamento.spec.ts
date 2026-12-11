@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page, type TestInfo } from '@playwright/test'
+import { expect, test, type APIRequestContext, type Locator, type Page, type TestInfo } from '@playwright/test'
 import { fileURLToPath } from 'node:url'
 
 // Task 3574: fluxo web completo da Release 1, todo pela tela, com as contas da migração V2 e o perfil certo
@@ -41,6 +41,36 @@ function proximoHorarioDeVisita() {
     hora: dataHora.toISOString().slice(11, 16),
     instante: dataHora.getTime(),
   }
+}
+
+function diasAPartirDeHoje(dias: number) {
+  return new Date(Date.now() + dias * 86_400_000).toISOString().slice(0, 10)
+}
+
+// Cabeçalho de autorização para as chamadas diretas à API
+async function token(request: APIRequestContext, email: string, senha = SENHA) {
+  const login = await request.post('/api/auth/login', { data: { email, senha } })
+  expect(login.status()).toBe(200)
+  return { Authorization: `Bearer ${(await login.json()).token}` }
+}
+
+// Segunda visita, no futuro, para ter o que reagendar. A janela cobre de hoje a 14 dias após a inclusão.
+async function agendarRetorno(request: APIRequestContext, estudoId: string, candidatoId: number) {
+  const prevista = await request.post(`/api/estudos/${estudoId}/visitas-previstas`, {
+    headers: await token(request, PESQUISADOR),
+    data: { ordem: 2, nome: 'Retorno E2E', diaPrevisto: 7, janelaDias: 7 },
+  })
+  expect(prevista.status()).toBe(201)
+  const visita = await request.post(`/api/candidatos/${candidatoId}/visitas`, {
+    headers: await token(request, COORDENADOR),
+    data: {
+      visitaPrevistaId: (await prevista.json()).id,
+      dataHora: `${diasAPartirDeHoje(7)}T10:00:00`,
+      local: 'Consultório E2E',
+    },
+  })
+  expect(visita.status()).toBe(201)
+  return (await visita.json()).id as number
 }
 
 // Nos formulários de estudo e de critério, o rótulo envolve o campo e inclui a dica: busca pelo início do texto
@@ -189,6 +219,7 @@ test('fluxo completo: inclusão e acompanhamento do participante', async ({
   await expect(dialogoAcesso).toContainText(`joao.${execucao}@exemplo.test`)
   const senhaInicial = dialogoAcesso.locator('.acesso__senha')
   await expect(senhaInicial).toHaveText(/\S/)
+  const senhaDoParticipante = (await senhaInicial.innerText()).trim()
   await evidencia(
     coordenador,
     testInfo,
@@ -267,6 +298,43 @@ test('fluxo completo: inclusão e acompanhamento do participante', async ({
     'e2e-acompanhamento-06-historico',
     fileURLToPath(new URL('../../releases/release2/img/e2e-acompanhamento-06-historico.png', import.meta.url)),
   )
+
+  // ---- 11b. Aprovação de solicitação (RF19, T-132): o participante pede reagendamento e o coordenador aprova
+  // na tela. O pedido é do aplicativo móvel, então aqui ele entra pela API; a visita futura também.
+  const visitaFutura = await agendarRetorno(request, estudoId, candidatoId)
+  const novaData = diasAPartirDeHoje(10)
+  const tokenParticipante = await token(request, `joao.${execucao}@exemplo.test`, senhaDoParticipante)
+  const pedido = await request.post(`/api/participantes/me/visitas/${visitaFutura}/reagendamento`, {
+    headers: tokenParticipante,
+    data: { dataSugerida: novaData, motivo: 'Compromisso no dia da visita (E2E)' },
+  })
+  expect(pedido.status()).toBe(201)
+
+  await coordenador.goto(`/estudos/${estudoId}/solicitacoes`)
+  const linhaPedido = coordenador.locator('tbody tr', { hasText: 'João Candidato' })
+  await expect(linhaPedido).toContainText('Retorno E2E')
+  await expect(linhaPedido).toContainText('Pendente')
+  await evidencia(
+    coordenador,
+    testInfo,
+    'e2e-acompanhamento-09-solicitacao-pendente',
+    fileURLToPath(new URL('../../releases/release2/img/e2e-acompanhamento-09-solicitacao-pendente.png', import.meta.url)),
+  )
+  await coordenador.getByRole('button', { name: 'Aprovar solicitação de João Candidato' }).click()
+  await confirmarDialogo(coordenador, 'Confirmar aprovação')
+  await expect(coordenador.getByText('Reagendamento de João Candidato aprovado.')).toBeVisible()
+  await evidencia(
+    coordenador,
+    testInfo,
+    'e2e-acompanhamento-10-solicitacao-aprovada',
+    fileURLToPath(new URL('../../releases/release2/img/e2e-acompanhamento-10-solicitacao-aprovada.png', import.meta.url)),
+  )
+
+  // A visita passou para a data pedida
+  const visita = await request.get(`/api/visitas/${visitaFutura}`, {
+    headers: await token(request, COORDENADOR),
+  })
+  expect((await visita.json()).dataHora).toContain(novaData)
 
   // ---- 12. Caso de erro: a segunda candidata, mesmo com consentimento, não entra porque as vagas esgotaram
   await abrirCandidato(coordenador, estudoId, 'Maria Candidata')

@@ -72,7 +72,7 @@ const RESULTADOS: ResultadosVisita = {
 }
 
 function renderizar(perfil: Perfil = 'COORDENADOR') {
-  const usuario = userEvent.setup()
+  const usuario = userEvent.setup({ delay: null })
   render(
     <AuthContext.Provider
       value={{

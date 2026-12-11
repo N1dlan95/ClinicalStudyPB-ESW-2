@@ -71,7 +71,7 @@ const VISITAS_PREVISTAS: VisitaPrevista[] = [
 ]
 
 function renderizar(rota = '/estudos/1/agenda/novo') {
-  const usuario = userEvent.setup()
+  const usuario = userEvent.setup({ delay: null })
   render(
     <MemoryRouter initialEntries={[rota]}>
       <Routes>

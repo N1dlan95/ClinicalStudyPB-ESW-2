@@ -13,6 +13,7 @@ export type Permissao =
   | 'verAcompanhamento'
   | 'registrarRetirada'
   | 'decidirSolicitacoes'
+  | 'verPainel'
   | 'verRelatorio'
 
 export const ROTULO_PERFIL: Record<Perfil, string> = {
@@ -35,6 +36,7 @@ export const DESCRICAO_PERMISSAO: Record<Permissao, string> = {
   verAcompanhamento: 'ver o histórico dos participantes',
   registrarRetirada: 'registrar a retirada de participantes',
   decidirSolicitacoes: 'decidir as solicitações dos participantes',
+  verPainel: 'ver o painel de acompanhamento do estudo',
   verRelatorio: 'ver o relatório do estudo',
 }
 
@@ -43,9 +45,10 @@ export const DESCRICAO_PERMISSAO: Record<Permissao, string> = {
 // Candidatos (RF08) e alteração de estado das visitas (RF13): acesso exclusivo do COORDENADOR.
 // Solicitações do participante (RF19, RF20): só o coordenador lista e decide.
 // Resultados (RF14): pesquisador, coordenador e administrador consultam; só o coordenador registra.
+// Painel de acompanhamento (RF21, T-123/T-124): pesquisador, coordenador e administrador, só leitura.
 // Relatório do estudo (RF22): pesquisador e coordenador (perfis do RF22 no documento de requisitos).
 const PERMISSOES_POR_PERFIL: Record<Perfil, Permissao[]> = {
-  ADMINISTRADOR: ['verEstudos', 'gerenciarUsuarios', 'verResultados', 'verAcompanhamento'],
+  ADMINISTRADOR: ['verEstudos', 'gerenciarUsuarios', 'verResultados', 'verAcompanhamento', 'verPainel'],
   COORDENADOR: [
     'verEstudos',
     'gerenciarCandidatos',
@@ -55,6 +58,7 @@ const PERMISSOES_POR_PERFIL: Record<Perfil, Permissao[]> = {
     'verAcompanhamento',
     'registrarRetirada',
     'decidirSolicitacoes',
+    'verPainel',
     'verRelatorio',
   ],
   PESQUISADOR: [
@@ -63,6 +67,7 @@ const PERMISSOES_POR_PERFIL: Record<Perfil, Permissao[]> = {
     'editarEstudos',
     'verResultados',
     'verAcompanhamento',
+    'verPainel',
     'verRelatorio',
   ],
   // Participante usa só o aplicativo móvel: nenhuma permissão no painel web

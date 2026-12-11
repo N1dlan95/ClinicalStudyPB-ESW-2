@@ -64,4 +64,15 @@ describe('solicitacoesService', () => {
       message: 'Não foi possível falar com o servidor. Tente novamente.',
     })
   })
+  // T-139: a lista com 404 dizia "Solicitação não encontrada" quando a rota da API ainda não existia
+  it('diferencia estudo inexistente, solicitação inexistente e rota ausente no 404', async () => {
+    apiMock.get.mockRejectedValueOnce(erroDaApi(404, { codigo: 'NAO_ENCONTRADO', mensagem: 'Estudo 3 não encontrado' }))
+    await expect(listarSolicitacoes(3)).rejects.toMatchObject({ message: 'Estudo não encontrado.' })
+    apiMock.get.mockRejectedValueOnce(erroDaApi(404, {}))
+    await expect(listarSolicitacoes(3)).rejects.toMatchObject({
+      message: 'As solicitações ainda não estão disponíveis no servidor. Tente mais tarde.',
+    })
+    apiMock.post.mockRejectedValueOnce(erroDaApi(404, { codigo: 'NAO_ENCONTRADO', mensagem: 'x' }))
+    await expect(aprovarSolicitacao(9)).rejects.toMatchObject({ message: 'Solicitação não encontrada. Atualize a lista.' })
+  })
 })

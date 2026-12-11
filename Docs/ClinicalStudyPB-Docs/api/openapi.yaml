@@ -88,6 +88,8 @@ tags:
     description: |
       Estudos, visitas e pedidos do participante logado (RF17 a RF20, tasks 3773, 3775, 4335 e 4339).
       Somente PARTICIPANTE.
+  - name: Painel
+    description: Painel de acompanhamento do estudo (RF21)
   - name: Solicitações
     description: |
       Pedidos de reagendamento (RF19) e de retirada (RF20) feitos pelo app e decididos pelo coordenador
@@ -681,60 +683,6 @@ paths:
         "409":
           $ref: "#/components/responses/Conflito"
 
-  /estudos/{id}/painel:
-    parameters:
-      - $ref: "#/components/parameters/IdPath"
-    get:
-      tags: [Estudos]
-      summary: Painel de acompanhamento do estudo (RF21)
-      description: "Perfis permitidos: PESQUISADOR, COORDENADOR, ADMINISTRADOR."
-      responses:
-        "200":
-          description: Contagens do estudo
-          content:
-            application/json:
-              schema:
-                $ref: "#/components/schemas/PainelResponse"
-        "401":
-          $ref: "#/components/responses/NaoAutenticado"
-        "403":
-          $ref: "#/components/responses/SemPermissao"
-        "404":
-          $ref: "#/components/responses/NaoEncontrado"
-
-  /estudos/{id}/relatorio:
-    parameters:
-      - $ref: "#/components/parameters/IdPath"
-    get:
-      tags: [Estudos]
-      summary: Relatório de recrutamento e acompanhamento (RF22)
-      description: |
-        Perfis permitidos: PESQUISADOR, COORDENADOR, ADMINISTRADOR.
-        Retorna CSV (Content-Disposition attachment). Células de texto que começam com
-        =, +, - ou @ recebem prefixo ' (proteção contra CSV injection).
-      responses:
-        "200":
-          description: CSV gerado
-          headers:
-            Content-Disposition:
-              description: Nome do arquivo (relatorio-estudo-{id}.csv)
-              schema:
-                type: string
-          content:
-            text/csv:
-              schema:
-                type: string
-                format: binary
-              example: |
-                Tipo;Nome;EmailOuVisita;Status;DataOuDetalhe
-                Candidato;Maria Silva;maria@example.com;INCLUIDO;2026-11-01
-                Visita;Joao Souza;Consulta inicial;AGENDADA;2026-12-01T10:00
-        "401":
-          $ref: "#/components/responses/NaoAutenticado"
-        "403":
-          $ref: "#/components/responses/SemPermissao"
-        "404":
-          $ref: "#/components/responses/NaoEncontrado"
   /estudos/{id}/candidatos:
     parameters:
       - $ref: "#/components/parameters/IdPath"
@@ -1733,6 +1681,83 @@ paths:
         "404":
           $ref: "#/components/responses/NaoEncontrado"
 
+  /estudos/{id}/relatorio:
+    parameters:
+      - $ref: "#/components/parameters/IdPath"
+    get:
+      tags: [Relatório]
+      summary: Relatório de recrutamento e acompanhamento (RF22)
+      description: |
+        Perfis permitidos: PESQUISADOR, COORDENADOR, ADMINISTRADOR.
+        Retorna CSV (Content-Disposition attachment). Células de texto que começam com
+        =, +, - ou @ recebem prefixo ' (proteção contra CSV injection).
+      responses:
+        "200":
+          description: CSV gerado
+          headers:
+            Content-Disposition:
+              description: Nome do arquivo (relatorio-estudo-{id}.csv)
+              schema:
+                type: string
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+              example: |
+                Tipo;Nome;EmailOuVisita;Status;DataOuDetalhe
+                Candidato;Maria Silva;maria@example.com;INCLUIDO;2026-11-01
+                Visita;Joao Souza;Consulta inicial;AGENDADA;2026-12-01T10:00
+        "401":
+          $ref: "#/components/responses/NaoAutenticado"
+        "403":
+          $ref: "#/components/responses/SemPermissao"
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
+  /estudos/{id}/painel:
+    parameters:
+      - $ref: "#/components/parameters/IdPath"
+    get:
+      tags: [Painel]
+      summary: Painel de acompanhamento do estudo (RF21, task T-123)
+      description: |
+        Perfis permitidos: PESQUISADOR, COORDENADOR e ADMINISTRADOR, somente leitura. Os mapas trazem todos os
+        status, com zero quando não há registro. `vagas.ocupadas` conta os participantes INCLUIDO.
+      responses:
+        "200":
+          description: Números do estudo
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Painel"
+              example:
+                estudo:
+                  id: 3
+                  titulo: Estudo de Controle Glicêmico
+                  estado: EXECUCAO
+                geradoEm: "2026-12-10T10:15:00"
+                candidatosPorStatus:
+                  CADASTRADO: 2
+                  ELEGIVEL: 1
+                  INELEGIVEL: 1
+                  INCLUIDO: 3
+                  RETIRADO: 1
+                vagas:
+                  ocupadas: 3
+                  limite: 10
+                visitasPorStatus:
+                  AGENDADA: 4
+                  REALIZADA: 3
+                  AUSENTE: 1
+                  CANCELADA: 1
+                solicitacoesPendentes: 2
+        "401":
+          $ref: "#/components/responses/NaoAutenticado"
+        "403":
+          $ref: "#/components/responses/SemPermissao"
+        "404":
+          $ref: "#/components/responses/NaoEncontrado"
+
   /solicitacoes/{id}/aprovacao:
     parameters:
       - $ref: "#/components/parameters/IdPath"
@@ -1902,26 +1927,57 @@ components:
             $ref: "#/components/schemas/Erro"
 
   schemas:
-    PainelResponse:
+    Painel:
       type: object
-      required: [totalCandidatos, participantesIncluidos, visitasRealizadas, visitasPendentes]
       properties:
-        totalCandidatos:
+        estudo:
+          type: object
+          properties:
+            id:
+              type: integer
+              format: int64
+            titulo:
+              type: string
+            estado:
+              type: string
+              enum: [PLANEJAMENTO, RECRUTAMENTO, EXECUCAO, ENCERRADO]
+        geradoEm:
+          type: string
+          format: date-time
+        candidatosPorStatus:
+          type: object
+          properties:
+            CADASTRADO:
+              type: integer
+            ELEGIVEL:
+              type: integer
+            INELEGIVEL:
+              type: integer
+            INCLUIDO:
+              type: integer
+            RETIRADO:
+              type: integer
+        vagas:
+          type: object
+          properties:
+            ocupadas:
+              type: integer
+            limite:
+              type: integer
+        visitasPorStatus:
+          type: object
+          properties:
+            AGENDADA:
+              type: integer
+            REALIZADA:
+              type: integer
+            AUSENTE:
+              type: integer
+            CANCELADA:
+              type: integer
+        solicitacoesPendentes:
           type: integer
-          format: int64
-          example: 10
-        participantesIncluidos:
-          type: integer
-          format: int64
-          example: 5
-        visitasRealizadas:
-          type: integer
-          format: int64
-          example: 20
-        visitasPendentes:
-          type: integer
-          format: int64
-          example: 8
+
     AtividadeEntrada:
       type: object
       required: [ordem, descricao]

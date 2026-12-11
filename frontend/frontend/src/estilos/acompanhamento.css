@@ -1,0 +1,75 @@
+/* Painel de acompanhamento do estudo (RF21, T-124). Mesmas cores e cartões do resto do painel. */
+.acompanhamento__grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.indicador-painel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 18px;
+}
+.indicador-painel__titulo {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--texto-suave);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.indicador-painel__valor {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--texto);
+  line-height: 1.1;
+}
+.indicador-painel__valor small {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--texto-suave);
+}
+.indicador-painel__detalhe {
+  margin: 0;
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+.indicador-painel__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.indicador-painel__lista li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+}
+.indicador-painel__lista strong { font-size: 13px; }
+.indicador-painel__rodape { margin-top: auto; padding-top: 4px; }
+.indicador-painel--destaque { border-color: #f0d9a8; background: var(--atencao-fundo); }
+
+.barra-vagas {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--rosa-claro);
+  overflow: hidden;
+}
+.barra-vagas__preenchido {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--vinho);
+}
+.barra-vagas__preenchido--cheia { background: #2e7d32; }
+
+.acompanhamento__atualizado { color: var(--texto-suave); font-size: 11px; margin: 0 0 14px; }
+
+@media (max-width: 720px) {
+  .acompanhamento__grade { grid-template-columns: 1fr; }
+  .indicador-painel__valor { font-size: 24px; }
+}

@@ -35,7 +35,7 @@ function montar() {
 }
 
 async function renderizar() {
-  const usuario = userEvent.setup()
+  const usuario = userEvent.setup({ delay: null })
   montar()
   await screen.findByText('Coordenação Demo')
   return usuario

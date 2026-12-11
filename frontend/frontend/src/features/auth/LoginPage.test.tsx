@@ -12,7 +12,7 @@ vi.mock('./authService', async (importOriginal) => {
 })
 
 function renderizar() {
-  const usuario = userEvent.setup()
+  const usuario = userEvent.setup({ delay: null })
   render(
     <AuthProvider>
       <LoginPage />

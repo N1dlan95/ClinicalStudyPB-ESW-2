@@ -49,7 +49,7 @@ function renderizar(perfil: Perfil = 'PESQUISADOR') {
     usuario: { id: 2, nome: 'Ana Pesquisadora', email: 'ana@clinicalstudypb.test', perfil },
   }
   localStorage.setItem('clinicalstudypb.sessao', JSON.stringify(sessao))
-  const usuario = userEvent.setup()
+  const usuario = userEvent.setup({ delay: null })
   render(
     <AuthProvider>
       <MemoryRouter initialEntries={['/estudos/1/criterios']}>

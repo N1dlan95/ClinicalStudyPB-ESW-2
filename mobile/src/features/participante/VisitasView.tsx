@@ -6,13 +6,18 @@ import { Card } from '../../components/Card';
 import { Carregando, ErroCarregamento, ListaVazia } from '../../components/EstadoTela';
 import { StatusChip } from '../../components/StatusChip';
 import { colors } from '../../theme/colors';
-import { formatarDataHora, rotuloStatusVisita } from './formatacao';
+import { formatarDataHora, rotuloStatusReagendamento, rotuloStatusVisita } from './formatacao';
 import type { ParticipanteService } from './participanteService';
-import type { Visita } from './types';
+import type { SolicitacaoReagendamentoParticipante, Visita } from './types';
 import { useCarregamento } from './useCarregamento';
 
-type Aba = 'proximas' | 'historico';
+type Aba = 'proximas' | 'reagendamentos' | 'historico';
 type EtapaReagendamento = 'confirmar_ja_confirmada' | 'justificativa';
+
+interface DadosVisitasTela {
+  visitas: Visita[];
+  solicitacoes: SolicitacaoReagendamentoParticipante[];
+}
 
 interface Props {
   servico: ParticipanteService;
@@ -28,14 +33,21 @@ export function VisitasView({ servico, token }: Props) {
   const [etapaReagendamento, setEtapaReagendamento] = useState<EtapaReagendamento>('justificativa');
   const [justificativa, setJustificativa] = useState('');
 
-  const buscar = useCallback(() => servico.listarVisitas(token), [servico, token]);
+  const buscar = useCallback(async (): Promise<DadosVisitasTela> => {
+    const [visitas, solicitacoes] = await Promise.all([
+      servico.listarVisitas(token),
+      servico.listarSolicitacoesReagendamento(token),
+    ]);
+    return { visitas, solicitacoes };
+  }, [servico, token]);
   const { dados, setDados, erro, carregando, recarregar } = useCarregamento(buscar);
 
   if (carregando && !dados) return <Carregando />;
   if (erro) return <ErroCarregamento mensagem={erro} onTentarNovamente={recarregar} />;
 
-  const visitas = dados ?? [];
-  const lista =
+  const visitas = dados?.visitas ?? [];
+  const solicitacoes = dados?.solicitacoes ?? [];
+  const listaVisitas =
     aba === 'proximas'
       ? visitas.filter((v) => v.status === 'AGENDADA').sort((a, b) => a.dataHora.localeCompare(b.dataHora))
       : visitas.filter((v) => v.status !== 'AGENDADA').sort((a, b) => b.dataHora.localeCompare(a.dataHora));
@@ -45,7 +57,13 @@ export function VisitasView({ servico, token }: Props) {
     setErroAcao(null);
     try {
       const atualizada = await acao(token, visitaId);
-      setDados((atual) => (atual ?? []).map((v) => (v.id === atualizada.id ? atualizada : v)));
+      const solicitacoesAtualizadas = await servico
+        .listarSolicitacoesReagendamento(token)
+        .catch(() => solicitacoes);
+      setDados((atual) => ({
+        visitas: (atual?.visitas ?? []).map((v) => (v.id === atualizada.id ? atualizada : v)),
+        solicitacoes: solicitacoesAtualizadas,
+      }));
       return true;
     } catch (e) {
       setErroAcao(e instanceof Error ? e.message : 'Não foi possível concluir a operação.');
@@ -78,11 +96,14 @@ export function VisitasView({ servico, token }: Props) {
 
   const enviandoModal = visitaParaReagendar !== null && acaoEmAndamento === visitaParaReagendar.id;
 
+  const itensLista: (Visita | SolicitacaoReagendamentoParticipante)[] =
+    aba === 'reagendamentos' ? solicitacoes : listaVisitas;
+
   return (
     <View style={styles.container}>
       <FlatList
-        data={lista}
-        keyExtractor={(v) => String(v.id)}
+        data={itensLista}
+        keyExtractor={(item) => `${aba}-${item.id}`}
         contentContainerStyle={styles.lista}
         onRefresh={recarregar}
         refreshing={carregando}
@@ -90,6 +111,11 @@ export function VisitasView({ servico, token }: Props) {
           <Cabecalho titulo="Visitas">
             <View style={styles.segmento} accessibilityRole="tablist">
               <OpcaoSegmento rotulo="Próximas" ativa={aba === 'proximas'} onPress={() => setAba('proximas')} />
+              <OpcaoSegmento
+                rotulo="Reagendamentos"
+                ativa={aba === 'reagendamentos'}
+                onPress={() => setAba('reagendamentos')}
+              />
               <OpcaoSegmento rotulo="Histórico" ativa={aba === 'historico'} onPress={() => setAba('historico')} />
             </View>
             {erroAcao && (
@@ -100,18 +126,28 @@ export function VisitasView({ servico, token }: Props) {
           </Cabecalho>
         }
         ListEmptyComponent={
-          <ListaVazia mensagem={aba === 'proximas' ? 'Nenhuma visita agendada.' : 'Nenhuma visita no histórico.'} />
+          <ListaVazia
+            mensagem={
+              aba === 'proximas'
+                ? 'Nenhuma visita agendada.'
+                : aba === 'reagendamentos'
+                  ? 'Nenhuma solicitação de reagendamento enviada.'
+                  : 'Nenhuma visita no histórico.'
+            }
+          />
         }
         renderItem={({ item }) =>
-          aba === 'proximas' ? (
+          aba === 'reagendamentos' ? (
+            <ItemSolicitacaoReagendamento solicitacao={item as SolicitacaoReagendamentoParticipante} />
+          ) : aba === 'proximas' ? (
             <CardProximaVisita
-              visita={item}
+              visita={item as Visita}
               ocupado={acaoEmAndamento === item.id}
               onConfirmar={() => executar(item.id, servico.confirmarPresenca)}
-              onReagendar={() => iniciarReagendamento(item)}
+              onReagendar={() => iniciarReagendamento(item as Visita)}
             />
           ) : (
-            <ItemHistorico visita={item} />
+            <ItemHistorico visita={item as Visita} />
           )
         }
       />
@@ -261,6 +297,37 @@ function ItemHistorico({ visita }: { visita: Visita }) {
           </View>
           <StatusChip texto={status.texto} tipo={status.tipo} />
         </View>
+      </Card>
+    </View>
+  );
+}
+
+function ItemSolicitacaoReagendamento({
+  solicitacao,
+}: {
+  solicitacao: SolicitacaoReagendamentoParticipante;
+}) {
+  const status = rotuloStatusReagendamento[solicitacao.status];
+  return (
+    <View style={styles.item}>
+      <Card>
+        <View style={styles.linha}>
+          <View style={styles.flex}>
+            <Text style={styles.muted12}>{solicitacao.estudoTitulo}</Text>
+            <Text style={styles.tituloMenor}>{solicitacao.visitaNome}</Text>
+            <Text style={styles.muted}>Visita: {formatarDataHora(solicitacao.dataHoraVisita)}</Text>
+          </View>
+          <StatusChip texto={status.texto} tipo={status.tipo} />
+        </View>
+        <Text style={styles.texto}>
+          {solicitacao.justificativa
+            ? `Justificativa: ${solicitacao.justificativa}`
+            : 'Sem justificativa informada.'}
+        </Text>
+        <Text style={styles.muted12}>
+          Solicitado em {formatarDataHora(solicitacao.criadoEm)}
+          {solicitacao.decididoEm ? ` · Respondido em ${formatarDataHora(solicitacao.decididoEm)}` : ''}
+        </Text>
       </Card>
     </View>
   );

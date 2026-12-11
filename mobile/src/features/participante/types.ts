@@ -30,3 +30,18 @@ export interface Visita {
   /** RF19: justificativa opcional enviada no pedido de reagendamento. */
   justificativaReagendamento?: string | null;
 }
+
+export type StatusSolicitacaoReagendamento = 'PENDENTE' | 'APROVADA' | 'RECUSADA';
+
+export interface SolicitacaoReagendamentoParticipante {
+  id: number;
+  visitaId: number;
+  estudoId: number;
+  estudoTitulo: string;
+  visitaNome: string;
+  dataHoraVisita: string; // ISO yyyy-mm-ddThh:mm
+  justificativa: string | null;
+  status: StatusSolicitacaoReagendamento;
+  criadoEm: string; // ISO yyyy-mm-ddThh:mm
+  decididoEm: string | null; // ISO yyyy-mm-ddThh:mm
+}

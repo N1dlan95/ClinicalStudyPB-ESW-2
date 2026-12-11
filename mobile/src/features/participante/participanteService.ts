@@ -1,5 +1,5 @@
 import { API_URL, USE_MOCK_API } from '../../config/env';
-import type { EstudoParticipante, Visita } from './types';
+import type { EstudoParticipante, SolicitacaoReagendamentoParticipante, Visita } from './types';
 
 /**
  * Serviço do participante (RF17 a RF20).
@@ -15,6 +15,7 @@ import type { EstudoParticipante, Visita } from './types';
 export interface ParticipanteService {
   listarEstudos(token: string): Promise<EstudoParticipante[]>;
   listarVisitas(token: string): Promise<Visita[]>;
+  listarSolicitacoesReagendamento(token: string): Promise<SolicitacaoReagendamentoParticipante[]>;
   confirmarPresenca(token: string, visitaId: number): Promise<Visita>;
   solicitarReagendamento(token: string, visitaId: number, justificativa?: string): Promise<Visita>;
   solicitarRetirada(token: string, estudoId: number): Promise<EstudoParticipante>;
@@ -54,6 +55,7 @@ async function requisicao<T>(
 const servicoApi: ParticipanteService = {
   listarEstudos: (t) => requisicao(t, 'GET', '/api/participante/estudos'),
   listarVisitas: (t) => requisicao(t, 'GET', '/api/participante/visitas'),
+  listarSolicitacoesReagendamento: (t) => requisicao(t, 'GET', '/api/participante/visitas/reagendamentos'),
   confirmarPresenca: (t, id) => requisicao(t, 'POST', `/api/participante/visitas/${id}/confirmacao`),
   solicitarReagendamento: (t, id, justificativa) =>
     requisicao(t, 'POST', `/api/participante/visitas/${id}/reagendamento`, {
@@ -90,6 +92,8 @@ export function criarServicoMock(atrasoMs = 300): ParticipanteService {
     { id: 3, estudoId: 1, estudoTitulo: 'Estudo de exemplo A', nome: 'Visita 1 · Inclusão', dataHora: '2026-10-15T10:00', local: 'Ambulatório (fictício), sala 3', status: 'REALIZADA', presencaConfirmada: true, reagendamentoSolicitado: false },
     { id: 4, estudoId: 2, estudoTitulo: 'Estudo de exemplo B', nome: 'Visita de triagem', dataHora: '2026-01-08T08:30', local: 'Ambulatório (fictício), sala 1', status: 'AUSENTE', presencaConfirmada: false, reagendamentoSolicitado: false },
   ];
+  const solicitacoes: SolicitacaoReagendamentoParticipante[] = [];
+  let proximoIdSolicitacao = 1;
   const espera = () => new Promise((r) => setTimeout(r, atrasoMs));
   const atualizarVisita = async (id: number, campos: Partial<Visita>) => {
     await espera();
@@ -101,18 +105,46 @@ export function criarServicoMock(atrasoMs = 300): ParticipanteService {
   return {
     listarEstudos: async () => (await espera(), estudos.map((e) => ({ ...e }))),
     listarVisitas: async () => (await espera(), visitas.map((v) => ({ ...v }))),
-    confirmarPresenca: (_t, id) =>
-      atualizarVisita(id, {
+    listarSolicitacoesReagendamento: async () => (await espera(), solicitacoes.map((s) => ({ ...s }))),
+    confirmarPresenca: async (_t, id) => {
+      const atualizada = await atualizarVisita(id, {
         presencaConfirmada: true,
         reagendamentoSolicitado: false,
         justificativaReagendamento: null,
-      }),
-    solicitarReagendamento: (_t, id, justificativa) =>
-      atualizarVisita(id, {
+      });
+      for (let i = solicitacoes.length - 1; i >= 0; i -= 1) {
+        if (solicitacoes[i].visitaId === id && solicitacoes[i].status === 'PENDENTE') {
+          solicitacoes.splice(i, 1);
+        }
+      }
+      return atualizada;
+    },
+    solicitarReagendamento: async (_t, id, justificativa) => {
+      const textoLimpo = justificativa?.trim() || null;
+      const atualizada = await atualizarVisita(id, {
         reagendamentoSolicitado: true,
         presencaConfirmada: false,
-        justificativaReagendamento: justificativa?.trim() || null,
-      }),
+        justificativaReagendamento: textoLimpo,
+      });
+      for (let i = solicitacoes.length - 1; i >= 0; i -= 1) {
+        if (solicitacoes[i].visitaId === id && solicitacoes[i].status === 'PENDENTE') {
+          solicitacoes.splice(i, 1);
+        }
+      }
+      solicitacoes.unshift({
+        id: proximoIdSolicitacao++,
+        visitaId: atualizada.id,
+        estudoId: atualizada.estudoId,
+        estudoTitulo: atualizada.estudoTitulo,
+        visitaNome: atualizada.nome,
+        dataHoraVisita: atualizada.dataHora,
+        justificativa: textoLimpo,
+        status: 'PENDENTE',
+        criadoEm: new Date().toISOString().slice(0, 16),
+        decididoEm: null,
+      });
+      return atualizada;
+    },
     solicitarRetirada: async (_t, id) => {
       await espera();
       const e = estudos.find((x) => x.id === id);

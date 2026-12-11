@@ -1,5 +1,5 @@
 import type { TipoStatus } from '../../components/StatusChip';
-import type { StatusEstudo, StatusVisita } from './types';
+import type { StatusEstudo, StatusSolicitacaoReagendamento, StatusVisita } from './types';
 
 export function formatarData(iso: string): string {
   const [ano, mes, dia] = iso.slice(0, 10).split('-');
@@ -22,4 +22,13 @@ export const rotuloStatusVisita: Record<StatusVisita, { texto: string; tipo: Tip
   REALIZADA: { texto: 'Realizada', tipo: 'sucesso' },
   AUSENTE: { texto: 'Ausente', tipo: 'alerta' },
   CANCELADA: { texto: 'Cancelada', tipo: 'neutro' },
+};
+
+export const rotuloStatusReagendamento: Record<
+  StatusSolicitacaoReagendamento,
+  { texto: string; tipo: TipoStatus }
+> = {
+  PENDENTE: { texto: 'Em análise', tipo: 'alerta' },
+  APROVADA: { texto: 'Aprovada', tipo: 'sucesso' },
+  RECUSADA: { texto: 'Recusada', tipo: 'neutro' },
 };

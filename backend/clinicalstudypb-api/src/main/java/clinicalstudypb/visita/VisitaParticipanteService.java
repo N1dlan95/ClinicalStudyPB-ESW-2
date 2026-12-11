@@ -14,6 +14,7 @@ import clinicalstudypb.estudo.EstudoRepository;
 import clinicalstudypb.usuario.Usuario;
 import clinicalstudypb.usuario.UsuarioRepository;
 import clinicalstudypb.visita.dto.DecisaoReagendamentoRequest;
+import clinicalstudypb.visita.dto.SolicitacaoReagendamentoParticipanteResponse;
 import clinicalstudypb.visita.dto.VisitaCoordenadorResponse;
 import clinicalstudypb.visita.dto.VisitaParticipanteResponse;
 
@@ -79,6 +80,14 @@ public class VisitaParticipanteService {
 		String textoLimpo = justificativa != null && !justificativa.isBlank() ? justificativa.trim() : null;
 		SolicitacaoReagendamento nova = solicitacoes.save(new SolicitacaoReagendamento(visita, textoLimpo));
 		return VisitaParticipanteResponse.de(visita, nova);
+	}
+
+	// RF19: participante acompanha o status (PENDENTE, APROVADA, RECUSADA) de suas solicitações de reagendamento
+	@Transactional(readOnly = true)
+	public List<SolicitacaoReagendamentoParticipanteResponse> listarSolicitacoesDoParticipante(Long usuarioId) {
+		return solicitacoes.findByVisitaCandidatoUsuarioIdOrderByCriadoEmDesc(usuarioId).stream()
+				.map(SolicitacaoReagendamentoParticipanteResponse::de)
+				.toList();
 	}
 
 	// Web (Coordenador): lista visitas do estudo com confirmação de presença e reagendamento pendente

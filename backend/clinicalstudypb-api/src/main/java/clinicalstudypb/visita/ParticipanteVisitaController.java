@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import clinicalstudypb.visita.dto.SolicitacaoReagendamentoParticipanteResponse;
 import clinicalstudypb.visita.dto.SolicitacaoReagendamentoRequest;
 import clinicalstudypb.visita.dto.VisitaParticipanteResponse;
 import io.swagger.v3.oas.annotations.Operation;
@@ -33,6 +34,13 @@ public class ParticipanteVisitaController {
 	@Operation(summary = "Lista visitas do participante", description = "Retorna próximas visitas e histórico do participante autenticado.")
 	public List<VisitaParticipanteResponse> listar(@AuthenticationPrincipal Jwt token) {
 		return servico.listarVisitasDoParticipante(Long.valueOf(token.getSubject()));
+	}
+
+	@GetMapping("/reagendamentos")
+	@Operation(summary = "Lista solicitações de reagendamento do participante", description = "Retorna os pedidos de reagendamento enviados pelo participante com status e justificativa.")
+	public List<SolicitacaoReagendamentoParticipanteResponse> listarReagendamentos(
+			@AuthenticationPrincipal Jwt token) {
+		return servico.listarSolicitacoesDoParticipante(Long.valueOf(token.getSubject()));
 	}
 
 	@PostMapping("/{visitaId}/confirmacao")

@@ -155,4 +155,19 @@ class VisitaParticipanteServiceTest {
 				.hasMessageContaining("nova data e hora");
 	}
 
+	@Test
+	void participanteListaSuasSolicitacoesDeReagendamento() {
+		SolicitacaoReagendamento s = new SolicitacaoReagendamento(visita, "Imprevisto familiar");
+		ReflectionTestUtils.setField(s, "id", 701L);
+		ReflectionTestUtils.setField(s, "criadoEm", LocalDateTime.of(2026, 11, 18, 10, 0));
+		when(solicitacoes.findByVisitaCandidatoUsuarioIdOrderByCriadoEmDesc(42L)).thenReturn(List.of(s));
+
+		var lista = servico.listarSolicitacoesDoParticipante(42L);
+
+		assertThat(lista).hasSize(1);
+		assertThat(lista.get(0).visitaNome()).isEqualTo("Visita de acompanhamento");
+		assertThat(lista.get(0).justificativa()).isEqualTo("Imprevisto familiar");
+		assertThat(lista.get(0).status()).isEqualTo(StatusSolicitacaoReagendamento.PENDENTE);
+	}
+
 }

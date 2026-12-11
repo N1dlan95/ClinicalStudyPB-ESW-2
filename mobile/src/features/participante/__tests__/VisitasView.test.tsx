@@ -86,6 +86,28 @@ describe('<VisitasView />', () => {
     expect(await screen.findByText(/Reagendamento solicitado/)).toBeOnTheScreen();
   });
 
+  it('exibe as solicitações de reagendamento na aba Reagendamentos com status e justificativa', async () => {
+    const user = userEvent.setup();
+    await render(<VisitasView servico={criarServicoMock(0)} token="t" />);
+    await screen.findByText('Visita 2 · Acompanhamento');
+
+    // Antes de enviar qualquer pedido, a aba mostra estado vazio
+    await user.press(screen.getByRole('tab', { name: 'Reagendamentos' }));
+    expect(await screen.findByText('Nenhuma solicitação de reagendamento enviada.')).toBeOnTheScreen();
+
+    // Volta para Próximas, envia uma solicitação e verifica na aba Reagendamentos
+    await user.press(screen.getByRole('tab', { name: 'Próximas' }));
+    await user.press(screen.getAllByRole('button', { name: 'Solicitar reagendamento' })[0]);
+    await user.type(screen.getByLabelText('Justificativa (opcional)'), 'Viagem de trabalho');
+    await user.press(screen.getByRole('button', { name: 'Enviar solicitação' }));
+    await screen.findByText(/Reagendamento solicitado/);
+
+    await user.press(screen.getByRole('tab', { name: 'Reagendamentos' }));
+    expect(await screen.findByText('Em análise')).toBeOnTheScreen();
+    expect(screen.getByText('Visita 2 · Acompanhamento')).toBeOnTheScreen();
+    expect(screen.getByText('Justificativa: Viagem de trabalho')).toBeOnTheScreen();
+  });
+
   it('mostra erro e permite tentar novamente quando o carregamento falha', async () => {
     const servico = criarServicoMock(0);
     servico.listarVisitas = jest.fn().mockRejectedValueOnce(new Error('Falha de rede.')).mockResolvedValue([]);

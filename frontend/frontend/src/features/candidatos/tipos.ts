@@ -33,10 +33,18 @@ export interface Candidato {
   dataInclusao?: string | null // ISO; preenchida quando o status vira INCLUIDO (task 3565)
 }
 
-// Resposta da inclusão (task 3565): vagas ocupadas e total depois de incluir
+// Bloco de acesso retornado na inclusão (conta do participante criada ou reutilizada)
+export interface AcessoParticipante {
+  email: string
+  contaCriada: boolean
+  senhaInicial?: string | null
+}
+
+// Resposta da inclusão (task 3565 + acesso do participante): vagas ocupadas, total e bloco acesso
 export interface ResultadoInclusao {
   vagasOcupadas: number
   limiteParticipantes: number
+  acesso?: AcessoParticipante | null
 }
 
 // Dados enviados ao cadastrar/editar. O status não vem do cliente (muda pela avaliação e inclusão).

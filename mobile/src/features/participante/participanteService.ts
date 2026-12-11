@@ -16,18 +16,31 @@ export interface ParticipanteService {
   listarEstudos(token: string): Promise<EstudoParticipante[]>;
   listarVisitas(token: string): Promise<Visita[]>;
   confirmarPresenca(token: string, visitaId: number): Promise<Visita>;
-  solicitarReagendamento(token: string, visitaId: number): Promise<Visita>;
+  solicitarReagendamento(token: string, visitaId: number, justificativa?: string): Promise<Visita>;
   solicitarRetirada(token: string, estudoId: number): Promise<EstudoParticipante>;
 }
 
 export class ServicoError extends Error {}
 
-async function requisicao<T>(token: string, metodo: 'GET' | 'POST', caminho: string): Promise<T> {
+async function requisicao<T>(
+  token: string,
+  metodo: 'GET' | 'POST',
+  caminho: string,
+  corpo?: unknown,
+): Promise<T> {
   let resposta: Response;
   try {
+    const headers: Record<string, string> = {
+      Accept: 'application/json',
+      Authorization: `Bearer ${token}`,
+    };
+    if (corpo !== undefined) {
+      headers['Content-Type'] = 'application/json';
+    }
     resposta = await fetch(`${API_URL}${caminho}`, {
       method: metodo,
-      headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+      headers,
+      body: corpo !== undefined ? JSON.stringify(corpo) : undefined,
     });
   } catch {
     throw new ServicoError('Não foi possível conectar ao servidor. Verifique sua conexão.');
@@ -42,7 +55,10 @@ const servicoApi: ParticipanteService = {
   listarEstudos: (t) => requisicao(t, 'GET', '/api/participante/estudos'),
   listarVisitas: (t) => requisicao(t, 'GET', '/api/participante/visitas'),
   confirmarPresenca: (t, id) => requisicao(t, 'POST', `/api/participante/visitas/${id}/confirmacao`),
-  solicitarReagendamento: (t, id) => requisicao(t, 'POST', `/api/participante/visitas/${id}/reagendamento`),
+  solicitarReagendamento: (t, id, justificativa) =>
+    requisicao(t, 'POST', `/api/participante/visitas/${id}/reagendamento`, {
+      justificativa: justificativa?.trim() || null,
+    }),
   solicitarRetirada: (t, id) => requisicao(t, 'POST', `/api/participante/estudos/${id}/retirada`),
 };
 
@@ -85,8 +101,18 @@ export function criarServicoMock(atrasoMs = 300): ParticipanteService {
   return {
     listarEstudos: async () => (await espera(), estudos.map((e) => ({ ...e }))),
     listarVisitas: async () => (await espera(), visitas.map((v) => ({ ...v }))),
-    confirmarPresenca: (_t, id) => atualizarVisita(id, { presencaConfirmada: true, reagendamentoSolicitado: false }),
-    solicitarReagendamento: (_t, id) => atualizarVisita(id, { reagendamentoSolicitado: true, presencaConfirmada: false }),
+    confirmarPresenca: (_t, id) =>
+      atualizarVisita(id, {
+        presencaConfirmada: true,
+        reagendamentoSolicitado: false,
+        justificativaReagendamento: null,
+      }),
+    solicitarReagendamento: (_t, id, justificativa) =>
+      atualizarVisita(id, {
+        reagendamentoSolicitado: true,
+        presencaConfirmada: false,
+        justificativaReagendamento: justificativa?.trim() || null,
+      }),
     solicitarRetirada: async (_t, id) => {
       await espera();
       const e = estudos.find((x) => x.id === id);

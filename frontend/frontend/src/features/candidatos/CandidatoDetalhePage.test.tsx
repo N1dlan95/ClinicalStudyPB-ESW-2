@@ -190,4 +190,104 @@ describe('CandidatoDetalhePage – inclusão', () => {
       'Consentimento não registrado. Registre o consentimento do candidato antes de incluir.',
     )
   })
+
+  it('abre diálogo com e-mail, senha inicial, botão Copiar e aviso quando contaCriada é true', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText },
+      configurable: true,
+    })
+
+    vi.mocked(buscarCandidato)
+      .mockResolvedValueOnce(COM_CONSENTIMENTO)
+      .mockResolvedValueOnce({ ...COM_CONSENTIMENTO, status: 'INCLUIDO', dataInclusao: '2026-11-04' })
+    vi.mocked(incluirCandidato).mockResolvedValue({
+      vagasOcupadas: 19,
+      limiteParticipantes: 40,
+      acesso: {
+        email: 'ana.ribeiro@exemplo.test',
+        contaCriada: true,
+        senhaInicial: 'Part#2026',
+      },
+    })
+
+    renderizar()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Incluir no estudo' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmar inclusão' }))
+
+    const dialogo = await screen.findByRole('dialog', { name: 'Acesso do participante criado' })
+    expect(within(dialogo).getByText('ana.ribeiro@exemplo.test')).toBeInTheDocument()
+    expect(within(dialogo).getByText('Part#2026')).toBeInTheDocument()
+    expect(
+      within(dialogo).getByText('Esta senha é exibida apenas uma vez. Entregue ao participante.'),
+    ).toBeInTheDocument()
+
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Copiar' }))
+    expect(writeText).toHaveBeenCalledWith('E-mail: ana.ribeiro@exemplo.test\nSenha inicial: Part#2026')
+    expect(within(dialogo).getByRole('button', { name: 'Copiado!' })).toBeInTheDocument()
+
+    await userEvent.click(within(dialogo).getByRole('button', { name: 'Fechar' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByText('Conta de acesso vinculada')).toBeInTheDocument()
+  })
+
+  it('mostra mensagem de conta já existente quando contaCriada é false, sem abrir diálogo de senha', async () => {
+    vi.mocked(buscarCandidato)
+      .mockResolvedValueOnce(COM_CONSENTIMENTO)
+      .mockResolvedValueOnce({ ...COM_CONSENTIMENTO, status: 'INCLUIDO', dataInclusao: '2026-11-04' })
+    vi.mocked(incluirCandidato).mockResolvedValue({
+      vagasOcupadas: 19,
+      limiteParticipantes: 40,
+      acesso: {
+        email: 'ana.ribeiro@exemplo.test',
+        contaCriada: false,
+        senhaInicial: null,
+      },
+    })
+
+    renderizar()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Incluir no estudo' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmar inclusão' }))
+
+    expect(await screen.findByRole('status')).toHaveTextContent(
+      'O participante já tinha conta; ele usa o mesmo acesso.',
+    )
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.getByText('Conta de acesso vinculada')).toBeInTheDocument()
+  })
+
+  it('exibe o selo Conta de acesso vinculada quando o candidato já está INCLUIDO', async () => {
+    vi.mocked(buscarCandidato).mockResolvedValue({
+      ...COM_CONSENTIMENTO,
+      status: 'INCLUIDO',
+      dataInclusao: '2026-11-04',
+    })
+
+    renderizar()
+
+    expect(await screen.findByText('Conta de acesso vinculada')).toBeInTheDocument()
+  })
+
+  it('trata o erro CONTA_COM_OUTRO_PERFIL com mensagem clara', async () => {
+    vi.mocked(buscarCandidato).mockResolvedValue(COM_CONSENTIMENTO)
+    vi.mocked(incluirCandidato).mockRejectedValue(
+      new ErroCandidatoApi(
+        'A operação conflita com uma regra do estudo.',
+        409,
+        'CONTA_COM_OUTRO_PERFIL',
+        {},
+      ),
+    )
+
+    renderizar()
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Incluir no estudo' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Confirmar inclusão' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'E-mail já vinculado a outro perfil. Já existe uma conta cadastrada com este e-mail para outro perfil do sistema.',
+    )
+  })
 })

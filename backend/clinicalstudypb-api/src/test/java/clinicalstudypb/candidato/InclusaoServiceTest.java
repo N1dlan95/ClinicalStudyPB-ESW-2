@@ -8,6 +8,7 @@ import static org.mockito.Mockito.when;
 import static org.mockito.ArgumentMatchers.any;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
+import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
@@ -27,6 +29,11 @@ import clinicalstudypb.estudo.Estudo;
 import clinicalstudypb.estudo.EstudoRepository;
 import clinicalstudypb.usuario.Perfil;
 import clinicalstudypb.usuario.Usuario;
+import clinicalstudypb.visita.StatusVisita;
+import clinicalstudypb.visita.Visita;
+import clinicalstudypb.visita.VisitaRepository;
+import clinicalstudypb.visitaprevista.VisitaPrevista;
+import clinicalstudypb.visitaprevista.VisitaPrevistaRepository;
 
 // RF11 / task 3568: limite de vagas, consentimento, elegibilidade e estado do estudo
 @ExtendWith(MockitoExtension.class)
@@ -40,11 +47,17 @@ class InclusaoServiceTest {
 	@Mock
 	private EstudoRepository estudos;
 
+	@Mock
+	private VisitaPrevistaRepository visitasPrevistas;
+
+	@Mock
+	private VisitaRepository visitas;
+
 	private InclusaoService servico;
 
 	@BeforeEach
 	void configurar() {
-		servico = new InclusaoService(candidatos, estudos);
+		servico = new InclusaoService(candidatos, estudos, visitasPrevistas, visitas);
 	}
 
 	// ---- Inclusão com sucesso
@@ -71,6 +84,31 @@ class InclusaoServiceTest {
 
 		assertThat(candidato.getStatus()).isEqualTo(StatusCandidato.INCLUIDO);
 		assertThat(resposta.vagasOcupadas()).isEqualTo(LIMITE);
+	}
+
+	@Test
+	@SuppressWarnings("unchecked")
+	void instanciaVisitasDoProtocoloAoIncluirCandidato() {
+		Candidato candidato = prepararCandidato(EstadoEstudo.RECRUTAMENTO, StatusCandidato.ELEGIVEL, true);
+		Estudo estudo = candidato.getEstudo();
+		VisitaPrevista triagem = new VisitaPrevista(estudo, 1, "Triagem", 0, 2, null);
+		VisitaPrevista retorno = new VisitaPrevista(estudo, 2, "Retorno D15", 15, 2, null);
+		when(candidatos.countByEstudoIdAndStatus(1L, StatusCandidato.INCLUIDO)).thenReturn(0L);
+		when(visitasPrevistas.findByEstudoIdOrderByOrdemAsc(1L)).thenReturn(List.of(triagem, retorno));
+
+		servico.incluir(5L);
+
+		ArgumentCaptor<List<Visita>> captor = ArgumentCaptor.forClass(List.class);
+		verify(visitas).saveAll(captor.capture());
+		List<Visita> salvas = captor.getValue();
+		LocalDate hoje = LocalDate.now();
+		assertThat(salvas).hasSize(2);
+		assertThat(salvas.get(0).getVisitaPrevista()).isSameAs(triagem);
+		assertThat(salvas.get(0).getDataHora()).isEqualTo(hoje.atTime(InclusaoService.HORARIO_PADRAO_VISITA));
+		assertThat(salvas.get(0).getStatus()).isEqualTo(StatusVisita.AGENDADA);
+		assertThat(salvas.get(0).isPresencaConfirmada()).isFalse();
+		assertThat(salvas.get(1).getVisitaPrevista()).isSameAs(retorno);
+		assertThat(salvas.get(1).getDataHora()).isEqualTo(hoje.plusDays(15).atTime(InclusaoService.HORARIO_PADRAO_VISITA));
 	}
 
 	// ---- Bloqueios

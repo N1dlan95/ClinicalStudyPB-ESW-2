@@ -120,3 +120,30 @@
   color: var(--erro);
 }
 
+/* ---------- Acesso do participante (conta criada/vinculada na inclusão) ---------- */
+.selo--conta-vinculada {
+  background: #e4eefb;
+  color: #1f4f8f;
+}
+.credenciais-acesso {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: #fcf8fa;
+}
+.credenciais-acesso small {
+  display: block;
+  color: var(--texto-suave);
+  font-size: 10px;
+}
+.credenciais-acesso code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--texto);
+}
+

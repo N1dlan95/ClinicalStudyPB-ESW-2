@@ -28,6 +28,7 @@ public class SecurityConfig {
 	private static final String ADMINISTRADOR = Perfil.ADMINISTRADOR.name();
 	private static final String PESQUISADOR = Perfil.PESQUISADOR.name();
 	private static final String COORDENADOR = Perfil.COORDENADOR.name();
+	private static final String PARTICIPANTE = Perfil.PARTICIPANTE.name();
 
 	// RF02: só o login é público; as demais rotas exigem o token JWT no cabeçalho Authorization.
 	// RF03: cada rota libera apenas os perfis previstos na especificação e no openapi.yaml.
@@ -54,6 +55,10 @@ public class SecurityConfig {
 				.requestMatchers("/estudos/*/candidatos", "/estudos/*/candidatos/**").hasRole(COORDENADOR)
 				// RF09 a RF11: avaliação, consentimento e inclusão de candidatos, somente coordenador
 				.requestMatchers("/candidatos/**").hasRole(COORDENADOR)
+				// RF18 e RF19: visitas, confirmação de presença e reagendamento do participante (mobile)
+				.requestMatchers("/participante/**").hasRole(PARTICIPANTE)
+				// Decisão de solicitações de reagendamento: exclusivo do coordenador
+				.requestMatchers("/solicitacoes-reagendamento/**").hasRole(COORDENADOR)
 				// RF06: visitas previstas, somente pesquisador. Esta regra precede /estudos/**.
 				.requestMatchers("/estudos/*/visitas-previstas", "/estudos/*/visitas-previstas/**").hasRole(PESQUISADOR)
 				// RF07: mudança de estado, antes das regras genéricas de /estudos/**

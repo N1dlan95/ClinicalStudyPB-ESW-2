@@ -27,13 +27,62 @@ describe('<VisitasView />', () => {
     expect(await screen.findByText('Presença confirmada')).toBeOnTheScreen();
   });
 
-  it('solicita reagendamento (RF19)', async () => {
+  it('solicita reagendamento sem preencher justificativa (campo opcional) (RF19)', async () => {
     const user = userEvent.setup();
     await render(<VisitasView servico={criarServicoMock(0)} token="t" />);
     await screen.findByText('Visita 2 · Acompanhamento');
 
     await user.press(screen.getAllByRole('button', { name: 'Solicitar reagendamento' })[0]);
 
+    expect(await screen.findByLabelText('Justificativa (opcional)')).toBeOnTheScreen();
+    await user.press(screen.getByRole('button', { name: 'Enviar solicitação' }));
+
+    expect(await screen.findByText(/Reagendamento solicitado/)).toBeOnTheScreen();
+    expect(screen.queryByText(/Justificativa:/)).not.toBeOnTheScreen();
+  });
+
+  it('envia e exibe a justificativa opcional quando preenchida no reagendamento', async () => {
+    const user = userEvent.setup();
+    const servico = criarServicoMock(0);
+    const spy = jest.spyOn(servico, 'solicitarReagendamento');
+    await render(<VisitasView servico={servico} token="t" />);
+    await screen.findByText('Visita 2 · Acompanhamento');
+
+    await user.press(screen.getAllByRole('button', { name: 'Solicitar reagendamento' })[0]);
+    await user.type(screen.getByLabelText('Justificativa (opcional)'), 'Tenho consulta médica no mesmo horário');
+    await user.press(screen.getByRole('button', { name: 'Enviar solicitação' }));
+
+    expect(spy).toHaveBeenCalledWith('t', 1, 'Tenho consulta médica no mesmo horário');
+    expect(await screen.findByText(/Reagendamento solicitado/)).toBeOnTheScreen();
+    expect(screen.getByText('Justificativa: Tenho consulta médica no mesmo horário')).toBeOnTheScreen();
+  });
+
+  it('pede confirmação antes de abrir o reagendamento quando a presença já foi confirmada', async () => {
+    const user = userEvent.setup();
+    await render(<VisitasView servico={criarServicoMock(0)} token="t" />);
+    await screen.findByText('Visita 2 · Acompanhamento');
+
+    await user.press(screen.getAllByRole('button', { name: 'Confirmar presença' })[0]);
+    expect(await screen.findByText('Presença confirmada')).toBeOnTheScreen();
+
+    await user.press(screen.getAllByRole('button', { name: 'Solicitar reagendamento' })[0]);
+    expect(
+      await screen.findByText(
+        'Você já confirmou presença nesta visita, tem certeza que deseja solicitar reagendamento?',
+      ),
+    ).toBeOnTheScreen();
+
+    // Cancelar mantém a presença confirmada sem solicitar reagendamento
+    await user.press(screen.getByRole('button', { name: 'Cancelar' }));
+    expect(screen.getByText('Presença confirmada')).toBeOnTheScreen();
+    expect(screen.queryByText(/Reagendamento solicitado/)).not.toBeOnTheScreen();
+
+    // Confirmar avança para a justificativa e envia o reagendamento
+    await user.press(screen.getAllByRole('button', { name: 'Solicitar reagendamento' })[0]);
+    await user.press(await screen.findByRole('button', { name: 'Sim, continuar' }));
+    expect(await screen.findByLabelText('Justificativa (opcional)')).toBeOnTheScreen();
+
+    await user.press(screen.getByRole('button', { name: 'Enviar solicitação' }));
     expect(await screen.findByText(/Reagendamento solicitado/)).toBeOnTheScreen();
   });
 

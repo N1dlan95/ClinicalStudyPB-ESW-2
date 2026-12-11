@@ -111,15 +111,20 @@ export function CandidatosListaPage() {
           <h1>Candidatos</h1>
           <p className="pagina__subtitulo">Cadastro e acompanhamento dos candidatos do estudo.</p>
         </div>
-        {emRecrutamento ? (
-          <Link to={`/estudos/${idEstudo}/candidatos/novo`} className="botao botao--primario">
-            + Novo candidato
+        <div className="formulario__acoes">
+          <Link to={`/estudos/${idEstudo}/visitas`} className="botao botao--contorno">
+            Visitas / Reagendamentos
           </Link>
-        ) : (
-          <button type="button" className="botao botao--primario" disabled>
-            + Novo candidato
-          </button>
-        )}
+          {emRecrutamento ? (
+            <Link to={`/estudos/${idEstudo}/candidatos/novo`} className="botao botao--primario">
+              + Novo candidato
+            </Link>
+          ) : (
+            <button type="button" className="botao botao--primario" disabled>
+              + Novo candidato
+            </button>
+          )}
+        </div>
       </div>
 
       {estudo && (

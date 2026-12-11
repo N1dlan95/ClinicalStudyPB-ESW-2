@@ -1,6 +1,6 @@
 import '../../estilos/estudos.css'
 import '../../estilos/candidatos.css'
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { isoParaBR } from '../estudos/datas'
 import { buscarEstudo } from '../estudos/estudosService'
@@ -15,8 +15,14 @@ import {
 import { ConfirmacaoDialogo } from './ConfirmacaoDialogo'
 import { ContadorVagas } from './ContadorVagas'
 import { dataConsentimento, podeRegistrarConsentimento } from './consentimento'
-import { MENSAGEM_BLOQUEIO, bloqueioInclusao, mensagemErroInclusao } from './inclusao'
-import { ROTULO_STATUS_CANDIDATO, type Candidato } from './tipos'
+import {
+  MENSAGEM_BLOQUEIO,
+  bloqueioInclusao,
+  lerAcessoInclusao,
+  mensagemErroInclusao,
+  mensagemSucessoInclusao,
+} from './inclusao'
+import { ROTULO_STATUS_CANDIDATO, type AcessoParticipante, type Candidato } from './tipos'
 
 function CartaoConsentimento({
   candidato,
@@ -74,10 +80,13 @@ function CartaoInclusao({
   let conteudo
   if (candidato.status === 'INCLUIDO') {
     conteudo = (
-      <p className="consentimento__registrado">
-        <strong>Incluído no estudo</strong>
-        {candidato.dataInclusao ? ` em ${dataConsentimento(candidato.dataInclusao)}` : ''}.
-      </p>
+      <>
+        <p className="consentimento__registrado">
+          <strong>Incluído no estudo</strong>
+          {candidato.dataInclusao ? ` em ${dataConsentimento(candidato.dataInclusao)}` : ''}.
+        </p>
+        <span className="selo selo--conta-vinculada">Conta de acesso vinculada</span>
+      </>
     )
   } else {
     const bloqueio = bloqueioInclusao(candidato, estudo, ocupadas)
@@ -102,6 +111,66 @@ function CartaoInclusao({
   )
 }
 
+function DialogoAcessoParticipante({
+  acesso,
+  aoFechar,
+}: {
+  acesso: AcessoParticipante
+  aoFechar: () => void
+}) {
+  const idTitulo = useId()
+  const botaoFechar = useRef<HTMLButtonElement>(null)
+  const [copiado, setCopiado] = useState(false)
+
+  useEffect(() => {
+    botaoFechar.current?.focus()
+    function teclado(e: KeyboardEvent) {
+      if (e.key === 'Escape') aoFechar()
+    }
+    document.addEventListener('keydown', teclado)
+    return () => document.removeEventListener('keydown', teclado)
+  }, [aoFechar])
+
+  async function copiarCredenciais() {
+    const texto = `E-mail: ${acesso.email}\nSenha inicial: ${acesso.senhaInicial ?? ''}`
+    try {
+      await navigator.clipboard?.writeText(texto)
+      setCopiado(true)
+    } catch {
+      setCopiado(false)
+    }
+  }
+
+  return (
+    <div className="dialogo__fundo">
+      <div className="cartao dialogo" role="dialog" aria-modal="true" aria-labelledby={idTitulo}>
+        <h2 id={idTitulo}>Acesso do participante criado</h2>
+        <div className="aviso aviso--atencao" role="note">
+          Esta senha é exibida apenas uma vez. Entregue ao participante.
+        </div>
+        <div className="credenciais-acesso">
+          <div>
+            <small>E-mail</small>
+            <code>{acesso.email}</code>
+          </div>
+          <div>
+            <small>Senha inicial</small>
+            <code>{acesso.senhaInicial ?? '—'}</code>
+          </div>
+        </div>
+        <div className="dialogo__acoes">
+          <button type="button" className="botao botao--contorno" onClick={copiarCredenciais}>
+            {copiado ? 'Copiado!' : 'Copiar'}
+          </button>
+          <button ref={botaoFechar} type="button" className="botao botao--primario" onClick={aoFechar}>
+            Fechar
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 export function CandidatoDetalhePage() {
   const { estudoId, id } = useParams<{ estudoId: string; id: string }>()
   const idEstudo = Number(estudoId)
@@ -119,6 +188,7 @@ export function CandidatoDetalhePage() {
   const [ocupadas, setOcupadas] = useState<number | null>(null)
   const [confirmandoInclusao, setConfirmandoInclusao] = useState(false)
   const [incluindo, setIncluindo] = useState(false)
+  const [acessoCriado, setAcessoCriado] = useState<AcessoParticipante | null>(null)
 
   useEffect(() => {
     let ativo = true
@@ -155,9 +225,11 @@ export function CandidatoDetalhePage() {
       setOcupadas(resultado.vagasOcupadas)
       setEstudo((e) => (e ? { ...e, limiteParticipantes: resultado.limiteParticipantes } : e))
       setCandidato(await buscarCandidato(idEstudo, idCandidato))
-      setSucesso(
-        `Candidato incluído no estudo. Vagas ocupadas: ${resultado.vagasOcupadas} de ${resultado.limiteParticipantes}.`,
-      )
+      setSucesso(mensagemSucessoInclusao(resultado))
+      const acesso = lerAcessoInclusao(resultado)
+      if (acesso?.contaCriada) {
+        setAcessoCriado(acesso)
+      }
     } catch (e) {
       setErroInclusao(mensagemErroInclusao(traduzirErro(e)))
     } finally {
@@ -300,6 +372,9 @@ export function CandidatoDetalhePage() {
             e passa a participar do estudo.
           </p>
         </ConfirmacaoDialogo>
+      )}
+      {acessoCriado && (
+        <DialogoAcessoParticipante acesso={acessoCriado} aoFechar={() => setAcessoCriado(null)} />
       )}
       <footer className="pagina__rodape">
         <Link to={lista} className="botao botao--contorno">

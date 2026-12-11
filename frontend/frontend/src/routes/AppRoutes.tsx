@@ -13,6 +13,7 @@ import { EstudosListaPage } from '../features/estudos/EstudosListaPage'
 import { VisitasPrevistasPage } from '../features/estudos/VisitasPrevistasPage'
 import { UsuarioFormPage } from '../features/usuarios/UsuarioFormPage'
 import { UsuariosListaPage } from '../features/usuarios/UsuariosListaPage'
+import { VisitasConfirmacoesPage } from '../features/visitas/VisitasConfirmacoesPage'
 import { LayoutPrincipal } from '../layout/LayoutPrincipal'
 
 // Quem já está logado não precisa ver a tela de login de novo
@@ -88,6 +89,14 @@ export function AppRoutes() {
             element={
               <ExigePermissao permissao="gerenciarCandidatos">
                 <CandidatosListaPage />
+              </ExigePermissao>
+            }
+          />
+          <Route
+            path="/estudos/:estudoId/visitas"
+            element={
+              <ExigePermissao permissao="gerenciarCandidatos">
+                <VisitasConfirmacoesPage />
               </ExigePermissao>
             }
           />

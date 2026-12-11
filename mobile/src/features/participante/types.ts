@@ -27,4 +27,6 @@ export interface Visita {
   presencaConfirmada: boolean;
   /** RF19: participante pediu reagendamento. */
   reagendamentoSolicitado: boolean;
+  /** RF19: justificativa opcional enviada no pedido de reagendamento. */
+  justificativaReagendamento?: string | null;
 }

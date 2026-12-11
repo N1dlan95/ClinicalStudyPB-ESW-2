@@ -42,7 +42,8 @@ public interface CandidatoRepository extends JpaRepository<Candidato, Long> {
 
 	long countByEstudoIdAndStatus(Long estudoId, StatusCandidato status);
 
-	long countByEstudoId(Long estudoId);
+	// RF22: retiradas do relatório, da mais recente para a mais antiga
+	List<Candidato> findByEstudoIdAndStatusOrderByRetiradaRegistradaEmDesc(Long estudoId, StatusCandidato status);
 
 	// Trava o candidato até o fim da transação: duas inclusões dele ao mesmo tempo não passam juntas
 	@Lock(LockModeType.PESSIMISTIC_WRITE)

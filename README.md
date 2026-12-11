@@ -406,11 +406,10 @@ Backend: os testes de integração usam o PostgreSQL. Suba só o banco, na raiz 
 docker compose up -d database
 ```
 
-O banco do Docker usa a senha `clinical`, diferente do padrão da API fora do Docker. Por isso, defina a senha no mesmo terminal dos testes. No PowerShell:
+O banco do Docker usa a mesma senha padrão da API (`clinical_dev`). Se ele foi criado antes dessa mudança, recrie com `docker compose down -v`. No PowerShell:
 
 ```powershell
 cd backend/clinicalstudypb-api
-$env:SPRING_DATASOURCE_PASSWORD="clinical"
 .\mvnw.cmd clean verify
 ```
 
@@ -418,7 +417,7 @@ No macOS ou Linux:
 
 ```bash
 cd backend/clinicalstudypb-api
-SPRING_DATASOURCE_PASSWORD=clinical ./mvnw clean verify
+./mvnw clean verify
 ```
 
 O relatório do JaCoCo fica em `backend/clinicalstudypb-api/target/site/jacoco/index.html`. A meta da release é **cobertura de pelo menos 80% das linhas de negócio do backend**: o `verify` falha se algum pacote de negócio ficar abaixo disso. No GitHub Actions, o relatório de cada execução fica no artefato `relatorio-jacoco`. A medição parcial da Release 2 está no [README da Release 2](releases/release2/README.md#4-cobertura-do-backend-parcial-22112026).
